@@ -16,15 +16,6 @@ export type OrderListRequest = {
 };
 
 export class OrderApiGateway extends BaseApiGateway {
-	public static async notifyOrder(orderId: string): Promise<void> {
-		await fetch(`/api/orders/${orderId}/notify`, {
-			method: 'GET',
-			headers: {
-				'content-type': 'application/json'
-			}
-		});
-	}
-
 	public static async patchOrders(orderIds: string[], operations: BatchOperation[]) {
 		await this.requestWithErrorHandling<{ result: string }>('PATCH', '/api/orders', {
 			orderIds,

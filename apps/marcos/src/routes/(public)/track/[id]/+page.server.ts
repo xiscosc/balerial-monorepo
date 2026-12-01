@@ -3,6 +3,7 @@ import type { PageServerLoad } from './$types';
 import { ServiceFactory } from '@marcsimolduressonsardina/core/service';
 import { AuthService } from '$lib/server/service/auth.service';
 import { ServerTracking } from '@/server/shared/tracking';
+import { PublicOrderUtilities } from '@/server/shared/order/public-order.utilities';
 import { OrderStatus } from '@marcsimolduressonsardina/contracts/type';
 
 export const load = (async ({ params, locals }) => {
@@ -38,7 +39,7 @@ export const load = (async ({ params, locals }) => {
 	});
 
 	return {
-		fullOrder,
+		fullOrder: PublicOrderUtilities.toPublicFullOrder(fullOrder),
 		userLoggedIn: locals.user != null
 	};
 }) satisfies PageServerLoad;

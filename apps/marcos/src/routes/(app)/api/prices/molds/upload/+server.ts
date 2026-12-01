@@ -21,6 +21,10 @@ export const GET: RequestHandler = async ({ locals }) => {
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {
+	if (!AuthService.isAdmin(locals.user)) {
+		return json({ error: 'Unauthorized' }, { status: 403 });
+	}
+
 	const { filename } = (await request.json()) as { filename: string };
 	if (filename == null) {
 		return json({ error: 'Filename is required' }, { status: 400 });
