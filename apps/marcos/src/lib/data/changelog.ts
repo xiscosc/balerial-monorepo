@@ -205,5 +205,17 @@ export const Changelogs: Changelog[] = [
 			{ text: 'Actualización de librerías del sistema', type: ChangelogItemType.SECURITY },
 			{ text: 'Optimizaciones internas', type: ChangelogItemType.TECHNICAL }
 		]
+	},
+	{
+		version: 20261201,
+		title: 'Diciembre 2026',
+		items: [
+			{ text: 'Mejoras de seguridad', type: ChangelogItemType.SECURITY },
+			{
+				text: 'Mejoras de privacidad en los enlaces de resguardo y seguimiento',
+				type: ChangelogItemType.SECURITY
+			},
+			{ text: 'Optimizaciones internas', type: ChangelogItemType.TECHNICAL }
+		]
 	}
 ];
