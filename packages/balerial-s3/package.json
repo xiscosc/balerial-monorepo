@@ -10,14 +10,14 @@
 	"description": "",
 	"devDependencies": {
 		"@repo/typescript-config": "workspace:*",
-		"@smithy/types": "4.19.0",
+		"@smithy/types": "4.20.0",
 		"@types/aws-lambda": "8.10.164",
-		"@types/node": "26.6.5",
+		"@types/node": "26.6.11",
 		"typescript": "7.0.2"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "3.1161.0",
-		"@aws-sdk/s3-request-presigner": "3.1161.0",
-		"@smithy/util-stream": "4.6.7"
+		"@aws-sdk/client-s3": "3.1182.0",
+		"@aws-sdk/s3-request-presigner": "3.1182.0",
+		"@smithy/util-stream": "4.8.2"
 	}
 }

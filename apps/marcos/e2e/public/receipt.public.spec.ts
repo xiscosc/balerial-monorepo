@@ -28,6 +28,16 @@ test('quote link shows the receipt as a quote with its customer QR', async ({ pa
 	);
 });
 
+test('receipt page does not send the staff email or the store', async ({ request }) => {
+	const { order } = receipt;
+
+	const html = await (await request.get(`/s/${order.shortId}`)).text();
+
+	expect(html).toContain(order.publicId);
+	expect(html).not.toContain(order.userId);
+	expect(html).not.toContain(order.storeId);
+});
+
 test('unknown link redirects to the shop website', async ({ request }) => {
 	const response = await request.get(`/s/missing-${runId}`, { maxRedirects: 0 });
 

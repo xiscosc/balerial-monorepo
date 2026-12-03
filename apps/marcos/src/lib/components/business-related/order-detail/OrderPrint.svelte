@@ -7,9 +7,9 @@
 	import {
 		DimensionsType,
 		OrderStatus,
-		PricingType,
-		type FullOrder
-	} from '@marcsimolduressonsardina/core/type';
+		PricingType
+	} from '@marcsimolduressonsardina/contracts/type';
+	import type { PublicFullOrder } from '@/type/public-order.type';
 	import Qr from '@/components/generic/Qr.svelte';
 	import { weekDayMap } from '@/shared/mappings/order.mapping';
 	import { QrOrigin } from '@/type/qr.type';
@@ -20,7 +20,12 @@
 		print = false,
 		internal = true,
 		buttons
-	}: { fullOrder: FullOrder; print?: boolean; internal?: boolean; buttons?: Snippet } = $props();
+	}: {
+		fullOrder: PublicFullOrder;
+		print?: boolean;
+		internal?: boolean;
+		buttons?: Snippet;
+	} = $props();
 
 	const order = fullOrder.order;
 	const calculatedItem = fullOrder.calculatedItem;

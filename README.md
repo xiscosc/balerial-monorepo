@@ -86,6 +86,15 @@ balerial/
 | `@balerial/dynamo`               | DynamoDB repository and table abstractions                                        |
 | `@repo/typescript-config`        | Shared TypeScript configuration                                                   |
 
+### DynamoDB Toolbox migration (in progress)
+
+The persistence layer is being migrated from `@balerial/dynamo` repositories in `marcos-core` to [DynamoDB Toolbox](https://www.dynamodbtoolbox.com/) entities in `@balerial/marcos-dynamo` (`packages/balerial-marcos-dynamo`). Both approaches coexist until the migration is finished.
+
+- **Migrated:** Config, OrderSet, OrderAuditTrail. Table keys live in `apps/marcos-aws/lib/database/`.
+- **Pending:** Order, Customer, File, ListPricing, CalculatedItem, PublicOrder, PublicCustomer. These still use `BalerialDynamoRepository` and the table builders in `marcos-core`.
+
+See [services.md](packages/marcos-core/docs/services.md#persistence-layer-dynamodb) for how each repository is wired.
+
 ## Naming Glossary
 
 The repo mixes several names and scopes; this is what they mean:
@@ -139,20 +148,24 @@ bun run build
 
 These scripts are defined at the repo root and run across the workspace via Turborepo:
 
-| Command                   | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `bun install`             | Install all workspace dependencies                     |
-| `bun run dev`             | Start the app offline (Docker emulators, seeded)       |
-| `bun run dev:down`        | Stop the offline emulators (wipes local data)          |
-| `bun run dev:aws`         | Start development mode against real AWS and Auth0      |
-| `bun run build`           | Build all packages and apps                            |
-| `bun run test`            | Run the marcos-core tests against the AWS Emulator     |
-| `bun run test:e2e`        | Run the app's Playwright e2e tests (Docker)            |
-| `bun run test:e2e:ui`     | Same, in Playwright's interactive UI mode              |
-| `bun run lint`            | Lint the whole repo with Oxlint                        |
-| `bun run format`          | Format the whole repo with Oxfmt                       |
-| `bun run update-packages` | Update dependencies across the workspace and reinstall |
-| `bun run skills`          | Install Claude Code skills                             |
+| Command                            | Description                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `bun install`                      | Install all workspace dependencies                                                                |
+| `bun run dev`                      | Start the app offline (Docker emulators, seeded)                                                  |
+| `bun run dev:down`                 | Stop the offline emulators (wipes local data)                                                     |
+| `bun run dev:aws`                  | Start development mode against real AWS and Auth0                                                 |
+| `bun run build`                    | Build all packages and apps                                                                       |
+| `bun run test`                     | Run the marcos-core tests against the AWS Emulator                                                |
+| `bun run test:e2e`                 | Run the app's Playwright e2e tests (Docker)                                                       |
+| `bun run test:e2e:ui`              | Same, in Playwright's interactive UI mode                                                         |
+| `bun run lint`                     | Lint the whole repo with Oxlint                                                                   |
+| `bun run format`                   | Format the whole repo with Oxfmt                                                                  |
+| `bun run update-packages:patch`    | Update dependencies to their latest patch version and reinstall                                   |
+| `bun run update-packages:minor`    | Update dependencies to their latest minor or patch version and reinstall                          |
+| `bun run update-packages:major`    | Update dependencies to their latest version, including breaking majors, and reinstall             |
+| `bun run update-packages:security` | Fix known vulnerabilities without breaking upgrades, then list what's left                        |
+| `bun run update-packages-support`  | Update dev tooling (Turbo, Vite, TypeScript, Oxlint, Oxfmt…) to its latest minor or patch version |
+| `bun run skills`                   | Install Claude Code skills                                                                        |
 
 ## How to Develop
 

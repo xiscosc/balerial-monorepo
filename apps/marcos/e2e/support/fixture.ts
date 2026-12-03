@@ -7,6 +7,8 @@ export type Fixture = {
 		uuid: string;
 		shortId: string;
 		publicId: string;
+		storeId: string;
+		userId: string;
 		status: string;
 		customerUuid: string;
 		amountPayed: number;
@@ -30,6 +32,7 @@ export type Fixture = {
 	CUSTOMER_TABLE: (Row & { uuid: string; name: string; normalizedName: string; phone: string })[];
 	CALCULATED_ITEM_ORDER_TABLE: (Row & { orderUuid: string; parts: { description: string }[] })[];
 	LIST_PRICING_TABLE: (Row & {
+		uuid: string;
 		id: string;
 		type: string;
 		description: string;

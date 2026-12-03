@@ -20,6 +20,16 @@ test('the tracking page shows the order with its dates and customer QR', async (
 	);
 });
 
+test('the tracking page does not send the staff email or the store', async ({ request }) => {
+	const { order } = tracking;
+
+	const html = await (await request.get(`/track/${order.shortId}`)).text();
+
+	expect(html).toContain(order.publicId);
+	expect(html).not.toContain(order.userId);
+	expect(html).not.toContain(order.storeId);
+});
+
 test('a quote tracking link opens the receipt instead', async ({ page }) => {
 	await page.goto(`/track/${tracking.quote.shortId}`);
 

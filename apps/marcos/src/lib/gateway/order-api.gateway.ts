@@ -6,7 +6,7 @@ import type {
 	OrderStatus,
 	File,
 	ImageVariant
-} from '@marcsimolduressonsardina/core/type';
+} from '@marcsimolduressonsardina/contracts/type';
 import type { BatchOperation } from '@/type/api.type';
 
 export type OrderListRequest = {
@@ -16,19 +16,16 @@ export type OrderListRequest = {
 };
 
 export class OrderApiGateway extends BaseApiGateway {
-	public static async notifyOrder(orderId: string): Promise<void> {
-		await fetch(`/api/orders/${orderId}/notify`, {
-			method: 'GET',
-			headers: {
-				'content-type': 'application/json'
-			}
-		});
-	}
-
 	public static async patchOrders(orderIds: string[], operations: BatchOperation[]) {
 		await this.requestWithErrorHandling<{ result: string }>('PATCH', '/api/orders', {
 			orderIds,
 			operations
+		});
+	}
+
+	public static async linkCustomer(orderId: string, customerId: string): Promise<void> {
+		await this.requestWithErrorHandling<{ status: string }>('POST', `/api/orders/${orderId}/link`, {
+			customerId
 		});
 	}
 
