@@ -23,6 +23,12 @@ export class OrderApiGateway extends BaseApiGateway {
 		});
 	}
 
+	public static async linkCustomer(orderId: string, customerId: string): Promise<void> {
+		await this.requestWithErrorHandling<{ status: string }>('POST', `/api/orders/${orderId}/link`, {
+			customerId
+		});
+	}
+
 	public static async searchOrders(query: string, filters: OrderListRequest): Promise<FullOrder[]> {
 		const response = await this.requestWithErrorHandling<{ results: FullOrder[] }>(
 			'POST',

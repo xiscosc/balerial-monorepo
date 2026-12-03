@@ -23,6 +23,7 @@ const API_POLICIES: Partial<Record<RouteId, RoutePolicy>> = {
 	'/(app)/api/orders': { PATCH: MAIN_STORE },
 	'/(app)/api/orders/list': { POST: MAIN_STORE_ADMIN },
 	'/(app)/api/orders/search': { POST: MAIN_STORE },
+	'/(app)/api/orders/[id]/link': { POST: MAIN_STORE },
 	'/(app)/api/orders/[id]/files': { POST: MAIN_STORE },
 	'/(app)/api/orders/[id]/files/[fileId]': { GET: MAIN_STORE, DELETE: MAIN_STORE },
 	'/(app)/api/prices': { POST: LOGGED_IN },
