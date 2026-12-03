@@ -84,10 +84,10 @@
 {/snippet}
 
 <div
-	class="mx-auto flex w-full flex-col overflow-hidden rounded-md border border-gray-300 md:max-w-md"
+	class="mx-auto flex w-full flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-xs backdrop-blur-xl md:max-w-md"
 >
 	<div
-		class={`rounded-t-md p-2 text-white ${
+		class={`p-2 text-white ${
 			getStatusUIInfoWithPaymentInfo(order.status, fullOrder.totals.payed).staticColor
 		}`}
 	>
@@ -124,7 +124,7 @@
 		</div>
 	</div>
 
-	<div class="flex flex-1 flex-col bg-white p-1 text-sm">
+	<div class="flex flex-1 flex-col p-1 text-sm">
 		<div class="grid flex-1 auto-rows-max grid-cols-2 items-start gap-2 p-3">
 			{@render infoPiece(
 				IconType.CLOCK,
@@ -186,7 +186,7 @@
 	</div>
 
 	<!-- Footer Section -->
-	<div class="flex items-center justify-between bg-white p-3">
+	<div class="flex items-center justify-between p-3">
 		<div class="flex flex-row gap-1">
 			{#if fullOrder.order.status === OrderStatus.FINISHED && fullOrder.order.notified}
 				<div

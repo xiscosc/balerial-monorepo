@@ -2,6 +2,7 @@
 	import * as Form from '@/components/ui/form/index.js';
 	import * as NativeSelect from '@/components/ui/native-select/index.js';
 	import BottomSheet from '@/components/generic/BottomSheet.svelte';
+	import ListRowButton from '@/components/generic/button/ListRowButton.svelte';
 	import { ButtonTextVariant } from '@/components/generic/button/button.enum';
 	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
 	import { OrderActionNames, orderStatusMap } from '@/shared/mappings/order.mapping';
@@ -50,14 +51,14 @@
 	bind:close={closeSheet}
 >
 	{#snippet trigger({ props }: { props: Record<string, unknown> })}
-		<MarcosButton
+		<ListRowButton
 			{...props}
 			icon={getStatusUIInfo(order.status).statusIcon}
-			variant={getStatusUIInfoWithPaymentInfo(order.status, fullOrder.totals.payed, true).colors}
-			textVariant={ButtonTextVariant.NO_COLOR}
-		>
-			Estado: {orderStatusMap[order.status]}
-		</MarcosButton>
+			label="Estado"
+			value={orderStatusMap[order.status]}
+			color={getStatusUIInfoWithPaymentInfo(order.status, fullOrder.totals.payed).bannerColor}
+			aria-label={`Estado: ${orderStatusMap[order.status]}`}
+		/>
 	{/snippet}
 
 	{#snippet action()}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import BottomSheet from '@/components/generic/BottomSheet.svelte';
+	import ListRowButton from '@/components/generic/button/ListRowButton.svelte';
 	import { ButtonVariant, ButtonTextVariant } from '@/components/generic/button/button.enum';
 	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
 	import { PaymentStatus, type FullOrder } from '@marcsimolduressonsardina/contracts/type';
@@ -17,6 +18,9 @@
 	let { fullOrder }: Props = $props();
 	const order = $derived(fullOrder.order);
 	const totals = $derived(fullOrder.totals);
+	const paymentLabel = $derived(
+		totals.payed ? 'Pagado' : order.amountPayed === 0 ? 'Pendiente de pago' : 'Parcialmente pagado'
+	);
 
 	let loading = $state(false);
 	let closeSheet = $state(() => {});
@@ -29,34 +33,14 @@
 	bind:close={closeSheet}
 >
 	{#snippet trigger({ props }: { props: Record<string, unknown> })}
-		{#if totals.payed}
-			<MarcosButton
-				{...props}
-				icon={IconType.DONE}
-				textVariant={ButtonTextVariant.NO_COLOR}
-				variant={ButtonVariant.ORDER_PICKED_UP_VARIANT}
-			>
-				Pagado
-			</MarcosButton>
-		{:else if order.amountPayed === 0}
-			<MarcosButton
-				{...props}
-				icon={IconType.NOT_DONE}
-				textVariant={ButtonTextVariant.NO_COLOR}
-				variant={ButtonVariant.DELETE_VARIANT}
-			>
-				Pendiente de pago
-			</MarcosButton>
-		{:else}
-			<MarcosButton
-				{...props}
-				icon={IconType.NOT_DONE}
-				textVariant={ButtonTextVariant.NO_COLOR}
-				variant={ButtonVariant.DELETE_VARIANT}
-			>
-				Parcialmente pagado
-			</MarcosButton>
-		{/if}
+		<ListRowButton
+			{...props}
+			icon={totals.payed ? IconType.DONE : IconType.NOT_DONE}
+			label="Pago"
+			value={paymentLabel}
+			color={totals.payed ? 'green' : 'red'}
+			aria-label={paymentLabel}
+		/>
 	{/snippet}
 
 	{#snippet action()}
