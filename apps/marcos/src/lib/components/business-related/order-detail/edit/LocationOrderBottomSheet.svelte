@@ -1,7 +1,5 @@
 <script lang="ts">
 	import * as Form from '@/components/ui/form/index.js';
-	import { ButtonVariant, ButtonTextVariant } from '@/components/generic/button/button.enum';
-	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
 	import { IconType } from '@/components/generic/icon/icon.enum';
 	import {
 		locationOrderSchema,
@@ -11,6 +9,8 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 	import type { Order } from '@marcsimolduressonsardina/contracts/type';
 	import BottomSheet from '@/components/generic/BottomSheet.svelte';
+	import ListRowButton from '@/components/generic/button/ListRowButton.svelte';
+	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
 	import BottomSheetLoading from '@/components/generic/BottomSheetLoading.svelte';
 	import * as NativeSelect from '@/components/ui/native-select/index.js';
 	import { OrderActionNames } from '@/shared/mappings/order.mapping';
@@ -22,6 +22,7 @@
 	}
 
 	let { data, locations, order }: Props = $props();
+	const locationLabel = $derived(order.location.length === 0 ? 'Sin ubicación' : order.location);
 	let closeSheet = $state(() => {});
 	const form = superForm(data, {
 		validators: zod4Client(locationOrderSchema),
@@ -40,14 +41,13 @@
 	bind:close={closeSheet}
 >
 	{#snippet trigger({ props }: { props: Record<string, unknown> })}
-		<MarcosButton
+		<ListRowButton
 			{...props}
 			icon={IconType.LOCATION}
-			variant={ButtonVariant.NEUTRAL_VARIANT}
-			textVariant={ButtonTextVariant.NO_COLOR}
-		>
-			Ubicación: {order.location.length === 0 ? 'Sin ubicación' : order.location}
-		</MarcosButton>
+			label="Ubicación"
+			value={locationLabel}
+			aria-label={`Ubicación: ${locationLabel}`}
+		/>
 	{/snippet}
 	{#snippet action()}
 		<form

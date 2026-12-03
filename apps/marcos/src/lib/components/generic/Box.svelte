@@ -24,7 +24,9 @@
 	}: Props = $props();
 </script>
 
-<div class="h-min-100 flex flex-1 flex-col gap-4 rounded-md border border-gray-300 bg-white p-4">
+<div
+	class="h-min-100 flex flex-1 flex-col gap-4 rounded-2xl border border-white/60 bg-white/70 p-4 shadow-xs backdrop-blur-xl"
+>
 	{#if !collapsible}
 		{#if title}
 			<div class="flex items-center gap-3">

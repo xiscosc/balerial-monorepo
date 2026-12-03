@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import BottomSheet from '@/components/generic/BottomSheet.svelte';
+	import ListRowButton from '@/components/generic/button/ListRowButton.svelte';
 	import { ButtonVariant, ButtonTextVariant } from '@/components/generic/button/button.enum';
 	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
 	import { type FullOrder } from '@marcsimolduressonsardina/contracts/type';
@@ -26,25 +27,14 @@
 	bind:close={closeSheet}
 >
 	{#snippet trigger({ props }: { props: Record<string, unknown> })}
-		{#if order.invoiced}
-			<MarcosButton
-				{...props}
-				icon={IconType.INVOICED}
-				textVariant={ButtonTextVariant.NO_COLOR}
-				variant={ButtonVariant.ORDER_PICKED_UP_VARIANT}
-			>
-				Facturado
-			</MarcosButton>
-		{:else}
-			<MarcosButton
-				{...props}
-				icon={IconType.NOT_INVOICED}
-				textVariant={ButtonTextVariant.NO_COLOR}
-				variant={ButtonVariant.DELETE_VARIANT}
-			>
-				No Facturado
-			</MarcosButton>
-		{/if}
+		<ListRowButton
+			{...props}
+			icon={order.invoiced ? IconType.INVOICED : IconType.NOT_INVOICED}
+			label="Factura"
+			value={order.invoiced ? 'Facturado' : 'No facturado'}
+			color={order.invoiced ? 'green' : 'red'}
+			aria-label={order.invoiced ? 'Facturado' : 'No Facturado'}
+		/>
 	{/snippet}
 
 	{#snippet action()}

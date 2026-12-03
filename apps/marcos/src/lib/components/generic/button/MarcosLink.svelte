@@ -36,10 +36,10 @@
 	{...others}
 	class={cn(
 		'w-full flex-1',
+		textVariant,
 		disabled ? ButtonVariant.DISABLED : variant,
 		disabled ? 'cursor-not-allowed' : 'cursor-pointer',
 		size,
-		textVariant,
 		size === ButtonSize.SMALL ? 'flex items-center justify-center text-xs' : '',
 		others.class
 	)}

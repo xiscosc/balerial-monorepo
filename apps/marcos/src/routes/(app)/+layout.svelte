@@ -37,13 +37,13 @@
 
 	const headerBorders: Record<string, string> = {
 		prod: 'border-gray-300',
-		pre: 'border-gray-700',
-		dev: 'border-gray-700'
+		pre: 'border-rose-200',
+		dev: 'border-sky-200'
 	};
 	const themeColors: Record<string, string> = {
 		prod: '#ebece5',
-		pre: '#e83037',
-		dev: '#d59e75'
+		pre: '#ffe4e6',
+		dev: '#e0f2fe'
 	};
 
 	const emojis: Record<string, string> = {

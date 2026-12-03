@@ -4,10 +4,9 @@
 		type LocationOrderSchema,
 		type StatusOrderSchema
 	} from '@/shared/form-schema/order.form-schema';
-	import MarcosButton from '@/components/generic/button/MarcosButton.svelte';
+	import ListRowButton from '@/components/generic/button/ListRowButton.svelte';
 	import { getStatusUIInfo, getStatusUIInfoWithPaymentInfo } from '@/ui/ui.helper';
 	import { OrderUtilities as CoreOrderUtilities } from '@marcsimolduressonsardina/core/util';
-	import { ButtonVariant, ButtonTextVariant } from '@/components/generic/button/button.enum';
 	import Icon from '@/components/generic/icon/Icon.svelte';
 	import { IconType } from '@/components/generic/icon/icon.enum';
 	import type { Infer, SuperValidated } from 'sveltekit-superforms';
@@ -28,6 +27,9 @@
 	let { fullOrder, locationForm, locations, statusForm }: Props = $props();
 	const order = $derived(fullOrder.order);
 	const totals = $derived(fullOrder.totals);
+	const hasRows = $derived(
+		!CoreOrderUtilities.isOrderTemp(order) || order.status !== OrderStatus.QUOTE
+	);
 </script>
 
 {#snippet dateCreated()}
@@ -37,7 +39,9 @@
 	</div>
 {/snippet}
 
-<div class="overflow-hidden rounded-md border border-gray-300">
+<div
+	class="overflow-hidden rounded-2xl border border-white/60 bg-white/70 shadow-xs backdrop-blur-xl"
+>
 	<div
 		class={`flex items-center justify-between px-3 py-2 text-white ${
 			getStatusUIInfoWithPaymentInfo(order.status, totals.payed).staticColor
@@ -56,36 +60,42 @@
 		</div>
 	</div>
 
-	<div class="flex flex-col gap-1 bg-white px-2 py-4">
-		{#if !CoreOrderUtilities.isOrderTemp(order)}
-			<BottomSheet>
-				{#snippet trigger({ props }: { props: Record<string, unknown> })}
-					<MarcosButton
-						{...props}
-						icon={IconType.USER}
-						variant={ButtonVariant.CUSTOMER_VARIANT}
-						textVariant={ButtonTextVariant.NO_COLOR}
-					>
-						{order.customer.name}
-					</MarcosButton>
-				{/snippet}
+	<div class="flex flex-col gap-3 px-2 py-4">
+		{#if hasRows}
+			<div
+				class="flex flex-col gap-px overflow-hidden rounded-xl border border-gray-200 bg-gray-200"
+			>
+				{#if !CoreOrderUtilities.isOrderTemp(order)}
+					<BottomSheet>
+						{#snippet trigger({ props }: { props: Record<string, unknown> })}
+							<ListRowButton
+								{...props}
+								icon={IconType.USER}
+								label="Cliente"
+								value={order.customer.name}
+								aria-label={order.customer.name}
+							/>
+						{/snippet}
 
-				{#snippet action()}
-					<CustomerDetails customer={order.customer}></CustomerDetails>
-				{/snippet}
-			</BottomSheet>
-		{/if}
+						{#snippet action()}
+							<CustomerDetails customer={order.customer}></CustomerDetails>
+						{/snippet}
+					</BottomSheet>
+				{/if}
 
-		{#if order.status !== OrderStatus.QUOTE}
-			<InvoiceOrderBottomSheet {fullOrder}></InvoiceOrderBottomSheet>
-			<PaymentOrderBottomSheet {fullOrder}></PaymentOrderBottomSheet>
+				{#if order.status !== OrderStatus.QUOTE}
+					<InvoiceOrderBottomSheet {fullOrder}></InvoiceOrderBottomSheet>
+					<PaymentOrderBottomSheet {fullOrder}></PaymentOrderBottomSheet>
 
-			<StatusOrderBottomSheet {fullOrder} {locations} data={statusForm}></StatusOrderBottomSheet>
+					<StatusOrderBottomSheet {fullOrder} {locations} data={statusForm}
+					></StatusOrderBottomSheet>
 
-			{#if order.status === OrderStatus.FINISHED}
-				<LocationOrderBottomSheet {order} {locations} data={locationForm}
-				></LocationOrderBottomSheet>
-			{/if}
+					{#if order.status === OrderStatus.FINISHED}
+						<LocationOrderBottomSheet {order} {locations} data={locationForm}
+						></LocationOrderBottomSheet>
+					{/if}
+				{/if}
+			</div>
 		{/if}
 
 		<div class="px-2 pt-1">
