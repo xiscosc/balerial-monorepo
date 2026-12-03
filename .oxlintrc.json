@@ -8,6 +8,13 @@
 		{
 			"files": ["apps/marcos/**/*.svelte", "apps/marcos/**/*.svelte.ts"],
 			"rules": { "marcos/enforce-breakpointstate-destroy": "error" }
+		},
+		{
+			"files": [
+				"apps/marcos/src/routes/**/+server.ts",
+				"apps/marcos/src/lib/server/shared/auth/api.ts"
+			],
+			"rules": { "marcos/enforce-api-route-policy": "error" }
 		}
 	]
 }

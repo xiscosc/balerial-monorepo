@@ -1,14 +1,9 @@
 import type { RequestHandler } from './$types';
-import { AuthService } from '@/server/service/auth.service';
 import { OrderStatus } from '@marcsimolduressonsardina/contracts/type';
 import { tempCustomerUuid } from '@marcsimolduressonsardina/core/util';
 import { json } from '@sveltejs/kit';
 
 export const POST: RequestHandler = async ({ request, locals }) => {
-	if (!AuthService.isAdmin(locals.user)) {
-		return json({ error: 'Unauthorized' }, { status: 403 });
-	}
-
 	const { orderService } = locals.services!;
 	const {
 		lastKey,
