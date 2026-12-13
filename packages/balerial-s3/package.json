@@ -11,8 +11,8 @@
 	"devDependencies": {
 		"@repo/typescript-config": "workspace:*",
 		"@smithy/types": "4.20.0",
-		"@types/aws-lambda": "8.10.164",
-		"@types/node": "26.6.11",
+		"@types/aws-lambda": "8.10.165",
+		"@types/node": "26.6.12",
 		"typescript": "7.0.2"
 	},
 	"dependencies": {

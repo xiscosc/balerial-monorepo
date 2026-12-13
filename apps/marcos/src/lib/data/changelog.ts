@@ -207,7 +207,7 @@ export const Changelogs: Changelog[] = [
 		]
 	},
 	{
-		version: 20261210,
+		version: 20261214,
 		title: 'Diciembre 2026',
 		items: [
 			{ text: 'Mejoras de seguridad', type: ChangelogItemType.SECURITY },
