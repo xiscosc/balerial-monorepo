@@ -7,15 +7,16 @@ import {
 	type FullOrder,
 	type Order,
 	type OrderSet
-} from '@marcsimolduressonsardina/core/type';
+} from '@marcsimolduressonsardina/contracts/type';
 import { CalculatedItemUtilities, otherExtraId } from '@marcsimolduressonsardina/core/util';
 import { customerMoldIds, discountMap } from '../mappings/order.mapping';
 import { browser } from '$app/environment';
+import type { PublicOrder } from '@/type/public-order.type';
 
 export class OrderRepresentationUtilities {
 	private static bullCharacter = '\u2022';
 
-	public static getOrderMolds(order: Order | ExternalOrder): string[] {
+	public static getOrderMolds(order: Order | ExternalOrder | PublicOrder): string[] {
 		return order.item.partsToCalculate
 			.filter((p) => p.type === PricingType.MOLD)
 			.map(
@@ -25,7 +26,7 @@ export class OrderRepresentationUtilities {
 	}
 
 	public static getOrderElementByPricingType(
-		order: Order | ExternalOrder,
+		order: Order | ExternalOrder | PublicOrder,
 		calculatedItem: CalculatedItem,
 		pricingType: PricingType
 	): string[] {
@@ -40,7 +41,7 @@ export class OrderRepresentationUtilities {
 		return calculatedItem.parts.filter((p) => p.priceId === otherExtraId).map((p) => p.description);
 	}
 
-	public static getWorkingDimensions(order: Order | ExternalOrder): string {
+	public static getWorkingDimensions(order: Order | ExternalOrder | PublicOrder): string {
 		const item = order.item;
 		const { totalWidth, totalHeight } = CalculatedItemUtilities.getTotalDimensions(
 			item.width,
@@ -72,7 +73,7 @@ export class OrderRepresentationUtilities {
 		return molds.length === 0 ? undefined : molds[0];
 	}
 
-	public static getOrderPublicUrl(order: Order): string {
+	public static getOrderPublicUrl(order: Order | PublicOrder): string {
 		const baseUrl = browser ? window.location.origin : '';
 		return `${baseUrl}/s/${order.shortId}`;
 	}

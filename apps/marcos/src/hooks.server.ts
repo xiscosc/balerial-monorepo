@@ -5,6 +5,7 @@ import { auth } from './auth';
 import { ServerTracking } from '@/server/shared/tracking';
 import { getUserHandle } from '@/server/shared/auth/user';
 import { apiAuthHandle } from '@/server/shared/auth/api';
+import { configAuthHandle } from '@/server/shared/auth/config';
 import { maintenanceHandle } from '@/server/shared/maintenance';
 import type { Handle } from '@sveltejs/kit';
 
@@ -17,6 +18,7 @@ export const handle = sequence(
 	maintenanceHandle,
 	betterAuthHandle,
 	getUserHandle,
+	configAuthHandle,
 	apiAuthHandle
 );
 export const handleError = ServerTracking.handleError;

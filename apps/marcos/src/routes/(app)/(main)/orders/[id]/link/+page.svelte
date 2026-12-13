@@ -10,12 +10,13 @@
 	import Banner from '@/components/generic/Banner.svelte';
 	import { IconType } from '@/components/generic/icon/icon.enum';
 	import { Input } from '@/components/ui/input';
-	import type { Customer } from '@marcsimolduressonsardina/core/type';
+	import type { Customer } from '@marcsimolduressonsardina/contracts/type';
 	import Separator from '@/components/ui/separator/separator.svelte';
 	import Icon from '@/components/generic/icon/Icon.svelte';
 	import Loading from '@/components/generic/Loading.svelte';
 	import OrderPriceDetails from '@/components/business-related/order-detail/OrderPriceDetails.svelte';
 	import { CustomerApiGateway } from '@/gateway/customer-api.gateway';
+	import { OrderApiGateway } from '@/gateway/order-api.gateway';
 
 	interface Props {
 		data: PageData;
@@ -27,6 +28,14 @@
 	let loading = $state(false);
 	let searchQuery = $state('');
 	let customers = $state<Customer[]>([]);
+	let linking = $state(false);
+
+	async function linkCustomer(customerId: string) {
+		linking = true;
+		const id = data.fullOrder.order.id;
+		await OrderApiGateway.linkCustomer(id, customerId);
+		await goto(resolve('/(app)/(main)/orders/[id]/files', { id }));
+	}
 
 	async function searchCustomers() {
 		if (searchQuery.length === 0) {
@@ -83,7 +92,9 @@
 					/>
 				</div>
 
-				{#if loading}
+				{#if linking}
+					<Loading text="Vinculando cliente" />
+				{:else if loading}
 					<Loading text="Buscando clientes" />
 				{:else if !firstTimeSearch}
 					<ScrollArea class="h-72 rounded-md border lg:col-span-2">
@@ -91,13 +102,7 @@
 							<h4 class="mb-4 text-sm leading-none font-medium">Clientes encontrados</h4>
 							{#each customers as customer (customer.id)}
 								<button
-									onclick={() =>
-										goto(
-											resolve(`/(app)/(main)/orders/[id]/link/[customerId]`, {
-												id: data.fullOrder.order.id,
-												customerId: customer.id
-											})
-										)}
+									onclick={() => linkCustomer(customer.id)}
 									class="flexr-row flex w-full items-center gap-2 rounded-md p-2 hover:bg-gray-50"
 									type="button"
 								>

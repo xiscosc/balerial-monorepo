@@ -1,14 +1,9 @@
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
-import { AuthService } from '@/server/service/auth.service';
 import { MoldPriceLoader } from '@marcsimolduressonsardina/core/data';
 import { ServerTracking } from '@/server/shared/tracking';
 
 export const GET: RequestHandler = async ({ locals }) => {
-	if (!AuthService.isAdmin(locals.user)) {
-		return json({ error: 'Unauthorized' }, { status: 403 });
-	}
-
 	const moldPriceLoader = new MoldPriceLoader(locals.config!);
 	const { filename, url } = await moldPriceLoader.generateFileUploadUrl();
 

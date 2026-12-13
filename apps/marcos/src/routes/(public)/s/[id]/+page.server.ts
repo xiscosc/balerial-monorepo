@@ -3,6 +3,7 @@ import type { PageServerLoad } from './$types';
 import { ServiceFactory } from '@marcsimolduressonsardina/core/service';
 import { AuthService } from '$lib/server/service/auth.service';
 import { ServerTracking } from '@/server/shared/tracking';
+import { PublicOrderUtilities } from '@/server/shared/order/public-order.utilities';
 
 export const load = (async ({ params, locals }) => {
 	const { id } = params as { id: string };
@@ -30,7 +31,7 @@ export const load = (async ({ params, locals }) => {
 		});
 
 		return {
-			fullOrder
+			fullOrder: PublicOrderUtilities.toPublicFullOrder(fullOrder)
 		};
 	} catch {
 		redirect(303, 'https://marcsimoldures.com/');
