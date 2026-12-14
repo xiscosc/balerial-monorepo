@@ -5,6 +5,7 @@
 	"exports": {
 		"./calculated-item": "./src/calculated-item.ts",
 		"./config": "./src/config.ts",
+		"./customer": "./src/customer.ts",
 		"./file": "./src/file.ts",
 		"./list-pricing": "./src/list-pricing.ts",
 		"./order-audit-trail": "./src/order-audit-trail.ts",

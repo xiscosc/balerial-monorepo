@@ -49,8 +49,8 @@ Persistence is moving from `@balerial/dynamo`'s `BalerialDynamoRepository` in `m
 | Repository                                                           | Status                                                   |
 | -------------------------------------------------------------------- | -------------------------------------------------------- |
 | Config, OrderSet, OrderAuditTrail, File, CalculatedItem, ListPricing | Migrated: `packages/balerial-marcos-dynamo/src/`         |
-| Order, Customer                                                      | Pending: `packages/marcos-core/src/repository/dynamodb/` |
-| PublicOrder, PublicCustomer                                          | Pending: `packages/marcos-core/src/repository/dynamodb/` |
+| Customer, PublicCustomer                                             | Migrated: `packages/balerial-marcos-dynamo/src/`         |
+| Order, PublicOrder                                                   | Pending: `packages/marcos-core/src/repository/dynamodb/` |
 
 - Migrated tables define their keys and indexes in `apps/marcos-aws/lib/database/*-table.ts`. Pending tables still use the builders in `marcos-core/src/repository/dynamodb/table/table.builders.dynamodb.ts`.
 - New repositories go in `balerial-marcos-dynamo` with Toolbox, never in `marcos-core`.

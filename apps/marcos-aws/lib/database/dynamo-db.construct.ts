@@ -3,11 +3,12 @@ import { Construct } from 'constructs';
 import type { DynamoTableSet, TableInfo } from '../types';
 import { calculatedItemTableKeys } from './calculated-item-table';
 import { configTableKeys } from './config-table';
+import { customerTableKeys } from './customer-table';
 import { fileTableKeys } from './file-table';
 import { listPricingTableKeys } from './list-pricing-table';
 import { orderAuditTrailTableKeys } from './order-audit-trail-table';
 import { orderSetTableKeys } from './order-set-table';
-import { customerTableBuilder, orderTableBuilder } from '@marcsimolduressonsardina/core/db';
+import { orderTableBuilder } from '@marcsimolduressonsardina/core/db';
 
 import { IPrimaryDynamoDbIndex, ISecondaryDynamoDbIndex } from '@balerial/dynamo/type';
 import { generateCdkIndexParams } from '@balerial/dynamo/tools';
@@ -36,19 +37,24 @@ export function createDynamoTables({
 }
 
 function createCustomerTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = customerTableBuilder.setTableName(`${envName}-customer-v2`).build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-customer-v2`,
-		balerialTable.getPrimaryIndex()
-	);
-
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-customer-v2`;
+	const { partitionKey, storeIndex } = customerTableKeys;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
+	table.addGlobalSecondaryIndex({
+		indexName: storeIndex.name,
+		partitionKey: { name: storeIndex.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: storeIndex.sortKey, type: AttributeType.STRING },
+		projectionType: ProjectionType.ALL
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: true,
+		publicSecondaryIndexes: []
 	};
 }
 

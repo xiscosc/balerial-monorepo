@@ -1,10 +1,6 @@
 import { BalerialDynamoTableBuilder } from '@balerial/dynamo/table';
 import { DynamoDbIndexKeyType } from '@balerial/dynamo/type';
 
-export enum CustomerSecondaryIndexNames {
-	Store = 'store'
-}
-
 export enum OrderSecondaryIndexNames {
 	Customer = 'customer',
 	ShortId = 'shortId',
@@ -12,17 +8,6 @@ export enum OrderSecondaryIndexNames {
 	Store = 'store',
 	PublicId = 'publicId'
 }
-
-export const customerTableBuilder = new BalerialDynamoTableBuilder()
-	.setPrimaryIndex('uuid', DynamoDbIndexKeyType.string)
-	.addSecondaryIndex(
-		CustomerSecondaryIndexNames.Store,
-		'storeId',
-		DynamoDbIndexKeyType.string,
-		'phone',
-		DynamoDbIndexKeyType.string
-	)
-	.setPublicPrimaryIndex();
 
 export const orderTableBuilder = new BalerialDynamoTableBuilder()
 	.setPrimaryIndex('uuid', DynamoDbIndexKeyType.string)
