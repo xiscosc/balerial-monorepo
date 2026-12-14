@@ -4,13 +4,9 @@ This document describes every DynamoDB table used by the system: keys, global se
 
 ## Where schemas are defined
 
-There is a single source of truth for table shapes, shared between the application and the infrastructure:
-
-- **Index definitions** (partition/sort keys, GSIs): builders in [`src/repository/dynamodb/table/table.builders.dynamodb.ts`](../src/repository/dynamodb/table/table.builders.dynamodb.ts), built with `BalerialDynamoTableBuilder` from `@balerial/dynamo`.
-- **Stored attributes**: DTO types in [`src/repository/dto/`](../src/repository/dto/). Repositories persist these DTOs as-is; anything optional in the DTO may be absent on the item.
-- **Table creation**: the CDK construct `apps/marcos-aws/lib/database/dynamo-db.construct.ts` consumes the same builders, so changing a builder changes both the app's queries and the deployed infrastructure.
-
-Changing a key or index therefore means: update the builder, deploy the CDK stack, and (if keys changed) migrate data — DynamoDB does not allow changing the primary key of an existing table, which is why some table names carry version suffixes (see below).
+CDK and local seeding share the [table and index definitions](../../../apps/marcos-aws/lib/database/).
+The [Toolbox entities](../../balerial-marcos-dynamo/src/) map [repository DTOs](../../marcos-contracts/src/dto/) to those tables.
+Keep the entity and infrastructure definitions in sync when changing keys or indexes.
 
 ## Common settings
 
@@ -21,7 +17,7 @@ Changing a key or index therefore means: update the builder, deploy the CDK stac
 
 ## Public access (order tracking)
 
-The public order-tracking pages use a narrow IAM policy (`${CDK_ENV_NAME}-public-track-orders-policy`) that only allows `dynamodb:Query` on indexes explicitly marked public in the builders (`setPublicPrimaryIndex()` / `setPublicSecondaryIndexes()`):
+The public order-tracking pages use a narrow IAM policy (`${CDK_ENV_NAME}-public-track-orders-policy`) that only allows `dynamodb:Query` on indexes marked public in the [CDK construct](../../../apps/marcos-aws/lib/database/dynamo-db.construct.ts).
 
 | Table                   | Public indexes |
 | ----------------------- | -------------- |
@@ -29,7 +25,7 @@ The public order-tracking pages use a narrow IAM policy (`${CDK_ENV_NAME}-public
 | `calculated-item-order` | primary index  |
 | `order-v2`              | `shortId` GSI  |
 
-Everything else is inaccessible to the public credentials. If a new public-facing query is added, the corresponding index must be marked public in the builder and the stack redeployed.
+Everything else is inaccessible to the public credentials. If a new public-facing query is added, the corresponding index must be marked public in the CDK construct and the stack redeployed.
 
 ## Tables
 
@@ -37,7 +33,7 @@ Key types: `S` = string, `N` = number.
 
 ### `${env}-order-v2` — orders and quotes
 
-Env var: `ORDER_TABLE` · DTO: [`order.dto.ts`](../src/repository/dto/order.dto.ts)
+Env var: `ORDER_TABLE` · DTO: [`order.dto.ts`](../../marcos-contracts/src/dto/order.dto.ts)
 
 | Index                    | Partition key      | Sort key        |
 | ------------------------ | ------------------ | --------------- |
@@ -52,7 +48,7 @@ Attributes: `uuid`, `shortId`, `customerUuid`, `timestamp`, `storeId`, `userId`,
 
 ### `${env}-customer-v2` — customers
 
-Env var: `CUSTOMER_TABLE` · DTO: [`customer.dto.ts`](../src/repository/dto/customer.dto.ts)
+Env var: `CUSTOMER_TABLE` · DTO: [`customer.dto.ts`](../../marcos-contracts/src/dto/customer.dto.ts)
 
 | Index              | Partition key | Sort key    |
 | ------------------ | ------------- | ----------- |
@@ -63,7 +59,7 @@ Attributes: `uuid`, `name`, `normalizedName` (lowercased/diacritics-stripped, fo
 
 ### `${env}-calculated-item-order` — calculated (priced) items
 
-Env var: `CALCULATED_ITEM_ORDER_TABLE` · DTO: [`calculated-item.dto.ts`](../src/repository/dto/calculated-item.dto.ts)
+Env var: `CALCULATED_ITEM_ORDER_TABLE` · DTO: [`calculated-item.dto.ts`](../../marcos-contracts/src/dto/calculated-item.dto.ts)
 
 | Index              | Partition key   | Sort key |
 | ------------------ | --------------- | -------- |
@@ -73,7 +69,7 @@ One item per order (1:1 with `order-v2`). Attributes: `orderUuid`, `discount`, `
 
 ### `${env}-list-pricing-v2` — pricing catalog
 
-Env var: `LIST_PRICING_TABLE` · DTO: [`list-price.dto.ts`](../src/repository/dto/list-price.dto.ts)
+Env var: `LIST_PRICING_TABLE` · DTO: [`list-price.dto.ts`](../../marcos-contracts/src/dto/list-price.dto.ts)
 
 | Index      | Partition key | Sort key |
 | ---------- | ------------- | -------- |
@@ -84,7 +80,7 @@ Attributes: `id`, `uuid`, `price`, `description`, `type` (price category, e.g. m
 
 ### `${env}-file` — order attachments metadata
 
-Env var: `FILE_TABLE` · DTO: [`file.dto.ts`](../src/repository/dto/file.dto.ts)
+Env var: `FILE_TABLE` · DTO: [`file.dto.ts`](../../marcos-contracts/src/dto/file.dto.ts)
 
 | Index   | Partition key   | Sort key       |
 | ------- | --------------- | -------------- |
@@ -94,7 +90,7 @@ Attributes: `orderUuid`, `fileUuid`, `type`, `key` (S3 object key in the files b
 
 ### `${env}-config` — per-store configuration
 
-Env var: `CONFIG_TABLE` · DTO: [`config.dto.ts`](../src/repository/dto/config.dto.ts)
+Env var: `CONFIG_TABLE` · DTO: [`config.dto.ts`](../../marcos-contracts/src/dto/config.dto.ts)
 
 | Index   | Partition key | Sort key |
 | ------- | ------------- | -------- |

@@ -63,10 +63,6 @@ src/
 │   ├── mold-matrix.ts      ← lookup table: small×large side → multiplier
 │   └── mold-price.loader.ts← imports mold base prices from an Excel file in S3
 ├── utilities/        Pure helpers (pricing, calculated-item, order, search)
-├── repository/       DynamoDB repositories + DTOs (persistence)
-│   ├── dynamodb/...
-│   ├── dynamodb/table/table.builders.dynamodb.ts ← table + GSI definitions
-│   └── dto/...
 ├── configuration/    ICoreConfiguration + helpers
 ├── error/            Typed domain errors
 └── logger/           pino logger factory
@@ -80,7 +76,6 @@ src/
 | `.../core/type`    | `src/types/index.ts`                                       | All domain types & enums                       |
 | `.../core/dto`     | `src/service/dto/order-creation.dto.ts`                    | Order creation DTOs                            |
 | `.../core/util`    | `src/utilities/index.ts`                                   | Pricing/calculated-item/order/search utilities |
-| `.../core/db`      | `src/repository/dynamodb/table/table.builders.dynamodb.ts` | Table builders for infra                       |
 | `.../core/config`  | `src/configuration/core-configuration.interface.ts`        | Config interfaces                              |
 | `.../core/data`    | `src/data/mold-price.loader.ts`                            | Excel mold-price loader                        |
 | `.../core/error`   | `src/error/index.ts`                                       | Domain errors                                  |
@@ -110,9 +105,9 @@ src/
 - **Services are stateless** beyond their injected config and collaborators.
   They are created lazily by `ServiceFactory` and re-wired per request, so they
   must never be shared across stores.
-- **Repositories** wrap `@balerial/dynamo` and translate **DTOs** (the shape
-  stored in DynamoDB) ↔ **domain types** (the shape used in code). Every
-  service owns this `toDto`/`fromDto` boundary.
+- **Repositories** in `@balerial/marcos-dynamo` persist DTOs from
+  `@marcsimolduressonsardina/contracts`. Services convert between DTOs and
+  domain types with `toDto` and `fromDto`.
 - **`storeId`** scopes nearly everything to a single shop. A special
   `'public-repo'` store powers the public, read-only receipt flow
   (`PublicServiceFactory`).
