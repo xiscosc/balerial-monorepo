@@ -17,10 +17,6 @@ export enum OrderSecondaryIndexNames {
 	PublicId = 'publicId'
 }
 
-export const calculatedItemTableBuilder = new BalerialDynamoTableBuilder()
-	.setPrimaryIndex('orderUuid', DynamoDbIndexKeyType.string)
-	.setPublicPrimaryIndex();
-
 export const customerTableBuilder = new BalerialDynamoTableBuilder()
 	.setPrimaryIndex('uuid', DynamoDbIndexKeyType.string)
 	.addSecondaryIndex(

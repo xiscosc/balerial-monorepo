@@ -19,11 +19,11 @@ import {
 import { DynamoDBDocument, type BatchWriteCommandInput } from '@aws-sdk/lib-dynamodb';
 import type { IDynamoDbIndex } from '@balerial/dynamo/type';
 import {
-	calculatedItemTableBuilder,
 	customerTableBuilder,
 	listPricingTableBuilder,
 	orderTableBuilder
 } from '@marcsimolduressonsardina/core/db';
+import { calculatedItemTableKeys } from '../lib/database/calculated-item-table';
 import { configTableKeys } from '../lib/database/config-table';
 import { fileTableKeys } from '../lib/database/file-table';
 import { orderAuditTrailTableKeys } from '../lib/database/order-audit-trail-table';
@@ -38,7 +38,6 @@ const config = {
 const legacyTableBuilders = {
 	ORDER_TABLE: orderTableBuilder,
 	CUSTOMER_TABLE: customerTableBuilder,
-	CALCULATED_ITEM_ORDER_TABLE: calculatedItemTableBuilder,
 	LIST_PRICING_TABLE: listPricingTableBuilder
 };
 
@@ -61,11 +60,18 @@ const ignoreExisting = (e: unknown) => {
 };
 
 const reset = process.env.SEED_RESET === 'true';
+const calculatedItemTableName = process.env.CALCULATED_ITEM_ORDER_TABLE;
 const configTableName = process.env.CONFIG_TABLE;
 const fileTableName = process.env.FILE_TABLE;
 const orderSetTableName = process.env.ORDER_SET_TABLE;
 const orderAuditTrailTableName = process.env.ORDER_AUDIT_TRAIL_TABLE;
-if (!configTableName || !fileTableName || !orderSetTableName || !orderAuditTrailTableName) {
+if (
+	!calculatedItemTableName ||
+	!configTableName ||
+	!fileTableName ||
+	!orderSetTableName ||
+	!orderAuditTrailTableName
+) {
 	throw new Error('Table name must be set');
 }
 
@@ -92,6 +98,15 @@ const tables: CreateTableCommandInput[] = Object.entries(legacyTableBuilders).ma
 		};
 	}
 );
+
+tables.push({
+	TableName: calculatedItemTableName,
+	BillingMode: 'PAY_PER_REQUEST',
+	KeySchema: [{ AttributeName: calculatedItemTableKeys.partitionKey, KeyType: 'HASH' }],
+	AttributeDefinitions: [
+		{ AttributeName: calculatedItemTableKeys.partitionKey, AttributeType: 'S' }
+	]
+});
 
 for (const [tableName, keys] of [
 	[configTableName, configTableKeys],
