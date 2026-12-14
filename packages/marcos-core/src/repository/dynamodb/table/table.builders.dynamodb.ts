@@ -32,13 +32,6 @@ export const customerTableBuilder = new BalerialDynamoTableBuilder()
 	)
 	.setPublicPrimaryIndex();
 
-export const fileTableBuilder = new BalerialDynamoTableBuilder().setPrimaryIndex(
-	'orderUuid',
-	DynamoDbIndexKeyType.string,
-	'fileUuid',
-	DynamoDbIndexKeyType.string
-);
-
 export const listPricingTableBuilder = new BalerialDynamoTableBuilder()
 	.setPrimaryIndex('uuid', DynamoDbIndexKeyType.string)
 	.addSecondaryIndex(

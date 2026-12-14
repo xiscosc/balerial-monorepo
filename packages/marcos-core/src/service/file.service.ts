@@ -1,6 +1,6 @@
 import mime from 'mime-types';
 import { v4 as uuidv4 } from 'uuid';
-import { FileRepositoryDynamoDb } from '../repository/dynamodb/file.repository.dynamodb';
+import { FileRepositoryDynamoDb } from '@balerial/marcos-dynamo/file';
 
 import { type Logger } from 'pino';
 import type { FileDto } from '@marcsimolduressonsardina/contracts/dto';
@@ -32,7 +32,7 @@ export class FileService {
 		private readonly config: ICoreConfiguration,
 		orderAuditTrailService: OrderAuditTrailService
 	) {
-		this.repository = new FileRepositoryDynamoDb(config);
+		this.repository = new FileRepositoryDynamoDb(config.fileTable, getClientConfiguration(config));
 		this.orderAuditTrailService = orderAuditTrailService;
 		this.balerialFileCloudService = new BalerialCloudFileService(
 			this.config.filesBucket!,

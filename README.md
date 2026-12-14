@@ -90,8 +90,8 @@ balerial/
 
 The persistence layer is being migrated from `@balerial/dynamo` repositories in `marcos-core` to [DynamoDB Toolbox](https://www.dynamodbtoolbox.com/) entities in `@balerial/marcos-dynamo` (`packages/balerial-marcos-dynamo`). Both approaches coexist until the migration is finished.
 
-- **Migrated:** Config, OrderSet, OrderAuditTrail. Table keys live in `apps/marcos-aws/lib/database/`.
-- **Pending:** Order, Customer, File, ListPricing, CalculatedItem, PublicOrder, PublicCustomer. These still use `BalerialDynamoRepository` and the table builders in `marcos-core`.
+- **Migrated:** Config, OrderSet, OrderAuditTrail, File. Table keys live in `apps/marcos-aws/lib/database/`.
+- **Pending:** Order, Customer, ListPricing, CalculatedItem, PublicOrder, PublicCustomer. These still use `BalerialDynamoRepository` and the table builders in `marcos-core`.
 
 See [services.md](packages/marcos-core/docs/services.md#persistence-layer-dynamodb) for how each repository is wired.
 
