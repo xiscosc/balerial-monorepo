@@ -18,7 +18,6 @@ Order management and back-office system for a print/mold shop. Turborepo monorep
 - `packages/marcos-contracts` — Shared domain types and repository DTOs (no dependencies)
 - `packages/balerial-marcos-dynamo` — Marcos persistence adapters using DynamoDB Toolbox
 - `packages/balerial-s3` — S3 utilities
-- `packages/balerial-dynamo` — DynamoDB utilities
 - `packages/typescript-config` — Shared TypeScript config
 
 ## Package boundaries
@@ -31,7 +30,6 @@ apps/marcos-aws       ──▶ marcos-core, AWS SDK / CDK
 marcos-core           ──▶ marcos-contracts, balerial-marcos-dynamo, balerial-s3
 marcos-contracts      ──▶ nothing
 balerial-marcos-dynamo ──▶ marcos-contracts, DynamoDB Toolbox, AWS SDK (DynamoDB)
-balerial-dynamo       ──▶ AWS SDK (DynamoDB), aws-cdk-lib
 balerial-s3           ──▶ AWS SDK (S3)
 ```
 
@@ -41,6 +39,17 @@ balerial-s3           ──▶ AWS SDK (S3)
 - `marcos-core` talks to storage only through the `balerial-*` APIs. Swapping the database or a DB library happens inside the `balerial-*` package, so core changes as little as possible.
 - No cycles, including in tests: a package's tests can't import a package that depends on it, and relative imports into another package (`../../other-package/src/...`) aren't allowed.
 - Before creating a package or adding a dependency between packages, show the resulting graph and get it agreed first.
+
+## Layer responsibilities
+
+Each rule lives in exactly one layer. Don't let a change spill across packages or layers.
+
+- A repository owns the rules that protect its data: store scoping, soft-delete filtering, uniqueness (one customer per phone in a store, one price ID per type) and required fields. Every caller gets them just by using the repository, so never move them up into a service.
+- A service owns business logic and orchestration across repositories. It doesn't repeat checks the repository already does, and it never goes around a repository to reach storage.
+- Don't copy a check into a second layer "to be safe". If it's missing where it belongs, add it there.
+- A migration or refactor keeps every rule in the package and layer where it was and keeps its behaviour. Port it one to one: same reads, same filters, same errors, same ordering. Don't also move logic between packages, move it between repository and service, or change behaviour (new write conditions, retries, different DynamoDB operations) in the same change. Propose those separately.
+- If a rule needs something from a package it can't depend on, such as an error class from core, pass it in. Don't move the rule or add a dependency edge to get it.
+- Keep a change to the packages and files the task names. If another package needs work, say so instead of doing it.
 
 ## DynamoDB Toolbox
 

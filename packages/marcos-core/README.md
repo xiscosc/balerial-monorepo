@@ -70,16 +70,16 @@ src/
 
 ### Public entry points (`package.json` → `exports`)
 
-| Import path        | Resolves to                                                | Contains                                       |
-| ------------------ | ---------------------------------------------------------- | ---------------------------------------------- |
-| `.../core/service` | `src/service/index.ts`                                     | All services + `ServiceFactory`                |
-| `.../core/type`    | `src/types/index.ts`                                       | All domain types & enums                       |
-| `.../core/dto`     | `src/service/dto/order-creation.dto.ts`                    | Order creation DTOs                            |
-| `.../core/util`    | `src/utilities/index.ts`                                   | Pricing/calculated-item/order/search utilities |
-| `.../core/config`  | `src/configuration/core-configuration.interface.ts`        | Config interfaces                              |
-| `.../core/data`    | `src/data/mold-price.loader.ts`                            | Excel mold-price loader                        |
-| `.../core/error`   | `src/error/index.ts`                                       | Domain errors                                  |
-| `.../core/logger`  | `src/logger/logger.ts`                                     | Logger factory                                 |
+| Import path        | Resolves to                                         | Contains                                       |
+| ------------------ | --------------------------------------------------- | ---------------------------------------------- |
+| `.../core/service` | `src/service/index.ts`                              | All services + `ServiceFactory`                |
+| `.../core/type`    | `src/types/index.ts`                                | All domain types & enums                       |
+| `.../core/dto`     | `src/service/dto/order-creation.dto.ts`             | Order creation DTOs                            |
+| `.../core/util`    | `src/utilities/index.ts`                            | Pricing/calculated-item/order/search utilities |
+| `.../core/config`  | `src/configuration/core-configuration.interface.ts` | Config interfaces                              |
+| `.../core/data`    | `src/data/mold-price.loader.ts`                     | Excel mold-price loader                        |
+| `.../core/error`   | `src/error/index.ts`                                | Domain errors                                  |
+| `.../core/logger`  | `src/logger/logger.ts`                              | Logger factory                                 |
 
 ---
 
