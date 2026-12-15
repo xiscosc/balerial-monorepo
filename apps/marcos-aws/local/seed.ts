@@ -18,14 +18,11 @@ import {
 } from '@aws-sdk/client-s3';
 import { DynamoDBDocument, type BatchWriteCommandInput } from '@aws-sdk/lib-dynamodb';
 import type { IDynamoDbIndex } from '@balerial/dynamo/type';
-import {
-	customerTableBuilder,
-	listPricingTableBuilder,
-	orderTableBuilder
-} from '@marcsimolduressonsardina/core/db';
+import { customerTableBuilder, orderTableBuilder } from '@marcsimolduressonsardina/core/db';
 import { calculatedItemTableKeys } from '../lib/database/calculated-item-table';
 import { configTableKeys } from '../lib/database/config-table';
 import { fileTableKeys } from '../lib/database/file-table';
+import { listPricingTableKeys } from '../lib/database/list-pricing-table';
 import { orderAuditTrailTableKeys } from '../lib/database/order-audit-trail-table';
 import { orderSetTableKeys } from '../lib/database/order-set-table';
 
@@ -37,8 +34,7 @@ const config = {
 
 const legacyTableBuilders = {
 	ORDER_TABLE: orderTableBuilder,
-	CUSTOMER_TABLE: customerTableBuilder,
-	LIST_PRICING_TABLE: listPricingTableBuilder
+	CUSTOMER_TABLE: customerTableBuilder
 };
 
 const keySchema = (i: IDynamoDbIndex): KeySchemaElement[] => [
@@ -63,12 +59,14 @@ const reset = process.env.SEED_RESET === 'true';
 const calculatedItemTableName = process.env.CALCULATED_ITEM_ORDER_TABLE;
 const configTableName = process.env.CONFIG_TABLE;
 const fileTableName = process.env.FILE_TABLE;
+const listPricingTableName = process.env.LIST_PRICING_TABLE;
 const orderSetTableName = process.env.ORDER_SET_TABLE;
 const orderAuditTrailTableName = process.env.ORDER_AUDIT_TRAIL_TABLE;
 if (
 	!calculatedItemTableName ||
 	!configTableName ||
 	!fileTableName ||
+	!listPricingTableName ||
 	!orderSetTableName ||
 	!orderAuditTrailTableName
 ) {
@@ -125,6 +123,28 @@ for (const [tableName, keys] of [
 		]
 	});
 }
+
+const { typeIndex } = listPricingTableKeys;
+tables.push({
+	TableName: listPricingTableName,
+	BillingMode: 'PAY_PER_REQUEST',
+	KeySchema: [{ AttributeName: listPricingTableKeys.partitionKey, KeyType: 'HASH' }],
+	AttributeDefinitions: [
+		{ AttributeName: listPricingTableKeys.partitionKey, AttributeType: 'S' },
+		{ AttributeName: typeIndex.partitionKey, AttributeType: 'S' },
+		{ AttributeName: typeIndex.sortKey, AttributeType: 'S' }
+	],
+	GlobalSecondaryIndexes: [
+		{
+			IndexName: typeIndex.name,
+			KeySchema: [
+				{ AttributeName: typeIndex.partitionKey, KeyType: 'HASH' },
+				{ AttributeName: typeIndex.sortKey, KeyType: 'RANGE' }
+			],
+			Projection: { ProjectionType: 'ALL' }
+		}
+	]
+});
 
 tables.push({
 	TableName: orderSetTableName,

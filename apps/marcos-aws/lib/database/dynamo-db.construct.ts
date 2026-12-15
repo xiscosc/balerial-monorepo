@@ -4,13 +4,10 @@ import type { DynamoTableSet, TableInfo } from '../types';
 import { calculatedItemTableKeys } from './calculated-item-table';
 import { configTableKeys } from './config-table';
 import { fileTableKeys } from './file-table';
+import { listPricingTableKeys } from './list-pricing-table';
 import { orderAuditTrailTableKeys } from './order-audit-trail-table';
 import { orderSetTableKeys } from './order-set-table';
-import {
-	customerTableBuilder,
-	orderTableBuilder,
-	listPricingTableBuilder
-} from '@marcsimolduressonsardina/core/db';
+import { customerTableBuilder, orderTableBuilder } from '@marcsimolduressonsardina/core/db';
 
 import { IPrimaryDynamoDbIndex, ISecondaryDynamoDbIndex } from '@balerial/dynamo/type';
 import { generateCdkIndexParams } from '@balerial/dynamo/tools';
@@ -109,18 +106,24 @@ function createOrderTable(scope: Construct, envName: string): TableInfo {
 }
 
 function createListPricingTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = listPricingTableBuilder.setTableName(`${envName}-list-pricing-v2`).build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-list-pricing-v2`,
-		balerialTable.getPrimaryIndex()
-	);
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-list-pricing-v2`;
+	const { partitionKey, typeIndex } = listPricingTableKeys;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
+	table.addGlobalSecondaryIndex({
+		indexName: typeIndex.name,
+		partitionKey: { name: typeIndex.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: typeIndex.sortKey, type: AttributeType.STRING },
+		projectionType: ProjectionType.ALL
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: false,
+		publicSecondaryIndexes: []
 	};
 }
 

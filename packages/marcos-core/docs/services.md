@@ -93,8 +93,9 @@ config, not created here.
 
 ## Persistence layer (DynamoDB)
 
-`ConfigService`, `OrderSetService`, `OrderAuditTrailService`, `FileService` and
-`CalculatedItemService` call their repositories in `@balerial/marcos-dynamo`.
+`ConfigService`, `OrderSetService`, `OrderAuditTrailService`, `FileService`,
+`CalculatedItemService` and `PricingService` call their repositories in
+`@balerial/marcos-dynamo`.
 These repositories define the Toolbox entities.
 The config repository scopes operations to the configured store. The
 order set repository reads by `uuid` or the `hash` index. The audit trail
@@ -102,6 +103,8 @@ repository reads an order's entries newest first. The file repository stores
 attachment metadata under `(orderUuid, fileUuid)` and lists files by descending
 `fileUuid`. The calculated item repository queries by `orderUuid` for public
 receipts and reads up to 100 orders per batch for the back office.
+The list pricing repository reads by `uuid` or the `type` index on `(type, id)`.
+The repository checks for duplicate price IDs within each type.
 `apps/marcos-aws` defines the keys and indexes for CDK and local seeding.
 
 The other repositories wrap `@balerial/dynamo`'s `BalerialDynamoRepository` and
@@ -115,7 +118,6 @@ matching tables).
 | ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `orderTableBuilder`           | `uuid`                  | `customer (customerUuid,timestamp)`, `shortId`, `status (status,timestamp)`, `store (storeId,timestamp)`, `publicId` — `shortId` exposed publicly |
 | `customerTableBuilder`        | `uuid`                  | `store (storeId,phone)` — public primary index                                                                                                    |
-| `listPricingTableBuilder`     | `uuid`                  | `type (type,id)`                                                                                                                                  |
 
 The `timestamp` sort keys make the time-range queries possible
 (same-day orders, audit entries for a day, etc.). `setPublicPrimaryIndex` /
