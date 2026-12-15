@@ -86,12 +86,9 @@ balerial/
 | `@balerial/dynamo`               | DynamoDB repository and table abstractions                                        |
 | `@repo/typescript-config`        | Shared TypeScript configuration                                                   |
 
-### DynamoDB Toolbox migration (in progress)
+### DynamoDB Toolbox
 
-The persistence layer is being migrated from `@balerial/dynamo` repositories in `marcos-core` to [DynamoDB Toolbox](https://www.dynamodbtoolbox.com/) entities in `@balerial/marcos-dynamo` (`packages/balerial-marcos-dynamo`). Both approaches coexist until the migration is finished.
-
-- **Migrated:** Config, OrderSet, OrderAuditTrail, File, CalculatedItem, ListPricing, Customer, PublicCustomer. Table keys live in `apps/marcos-aws/lib/database/`.
-- **Pending:** Order and PublicOrder share the order table and still use `BalerialDynamoRepository` and the order table builder in `marcos-core`.
+All Marcos repositories use [DynamoDB Toolbox](https://www.dynamodbtoolbox.com/) in [`@balerial/marcos-dynamo`](packages/balerial-marcos-dynamo/src/). CDK and the local seed script share [table and index definitions](apps/marcos-aws/lib/database/).
 
 See [services.md](packages/marcos-core/docs/services.md#persistence-layer-dynamodb) for how each repository is wired.
 

@@ -72,7 +72,6 @@
       "name": "mmss-aws",
       "version": "0.0.1",
       "dependencies": {
-        "@balerial/dynamo": "workspace:*",
         "@marcsimolduressonsardina/core": "workspace:*",
         "aws-cdk-lib": "2.278.0",
         "constructs": "10.8.1",
@@ -151,7 +150,6 @@
       "name": "@marcsimolduressonsardina/core",
       "version": "2.0.0",
       "dependencies": {
-        "@balerial/dynamo": "workspace:*",
         "@balerial/marcos-dynamo": "workspace:*",
         "@balerial/s3": "workspace:*",
         "@marcsimolduressonsardina/contracts": "workspace:*",

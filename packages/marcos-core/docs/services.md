@@ -93,10 +93,9 @@ config, not created here.
 
 ## Persistence layer (DynamoDB)
 
-`ConfigService`, `OrderSetService`, `OrderAuditTrailService`, `FileService`,
-`CalculatedItemService`, `PricingService` and `CustomerService` call their repositories in
-`@balerial/marcos-dynamo`.
-These repositories define the Toolbox entities.
+Services use the DynamoDB Toolbox repositories in `@balerial/marcos-dynamo`.
+`apps/marcos-aws` defines the keys and indexes for CDK and local seeding.
+
 The config repository scopes operations to the configured store. The
 order set repository reads by `uuid` or the `hash` index. The audit trail
 repository reads an order's entries newest first. The file repository stores
@@ -109,21 +108,13 @@ The customer repository filters reads by store and checks the customer's
 store before writes. The customer list
 returns up to 25 customers per page in descending phone order. The separate
 public repository only queries a customer by `uuid` for `PublicReceiptService`.
-`apps/marcos-aws` defines the keys and indexes for CDK and local seeding.
 
-The Order and PublicOrder repositories wrap `@balerial/dynamo`'s
-`BalerialDynamoRepository`. They share the table and indexes defined in
-**`src/repository/dynamodb/table/table.builders.dynamodb.ts`** (exported via the
-`.../core/db` entry point so the CDK app in `apps/marcos-aws` can provision
-matching tables).
-
-| Table (builder)               | Primary key             | Secondary indexes (GSI)                                                                                                                           |
-| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orderTableBuilder`           | `uuid`                  | `customer (customerUuid,timestamp)`, `shortId`, `status (status,timestamp)`, `store (storeId,timestamp)`, `publicId` — `shortId` exposed publicly |
-
-The `timestamp` sort keys support time-range queries such as same-day orders.
-`setPublicSecondaryIndexes` grants the public, read-only store access to the
-`shortId` index.
+`OrderService` reads orders for the configured store. UUID, public ID, batch
+and customer queries exclude deleted orders. The status index selects the
+requested status and supports customer and description filters. Paginated
+queries return up to 25 matching orders. `PublicReceiptService` uses the
+separate public repository to look up a non-deleted order by `shortId`
+across stores.
 
 **DTO vs domain**: DTOs use `uuid` where domain types use `id`, store dates as
 epoch millis (`timestamp`), and carry denormalised search fields
