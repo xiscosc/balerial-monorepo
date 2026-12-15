@@ -93,12 +93,13 @@ config, not created here.
 
 ## Persistence layer (DynamoDB)
 
-`ConfigService`, `OrderSetService`, and `OrderAuditTrailService` call their
+`ConfigService`, `OrderSetService`, `OrderAuditTrailService` and `FileService` call their
 repositories in `@balerial/marcos-dynamo`. These repositories define the Toolbox
 entities. The config repository scopes operations to the configured store. The
 order set repository reads by `uuid` or the `hash` index. The audit trail
-repository reads an order's entries newest first. `apps/marcos-aws` defines the
-keys and indexes for CDK and local seeding.
+repository reads an order's entries newest first. The file repository stores
+attachment metadata under `(orderUuid, fileUuid)` and lists files by descending
+`fileUuid`. `apps/marcos-aws` defines the keys and indexes for CDK and local seeding.
 
 The other repositories wrap `@balerial/dynamo`'s `BalerialDynamoRepository` and
 own the DTO ⇄ domain translation.
@@ -113,7 +114,6 @@ matching tables).
 | `calculatedItemTableBuilder`  | `orderUuid`             | public primary index                                                                                                                              |
 | `customerTableBuilder`        | `uuid`                  | `store (storeId,phone)` — public primary index                                                                                                    |
 | `listPricingTableBuilder`     | `uuid`                  | `type (type,id)`                                                                                                                                  |
-| `fileTableBuilder`            | `(orderUuid, fileUuid)` | —                                                                                                                                                 |
 
 The `timestamp` sort keys make the time-range queries possible
 (same-day orders, audit entries for a day, etc.). `setPublicPrimaryIndex` /

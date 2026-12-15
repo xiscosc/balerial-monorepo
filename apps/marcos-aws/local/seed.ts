@@ -21,11 +21,11 @@ import type { IDynamoDbIndex } from '@balerial/dynamo/type';
 import {
 	calculatedItemTableBuilder,
 	customerTableBuilder,
-	fileTableBuilder,
 	listPricingTableBuilder,
 	orderTableBuilder
 } from '@marcsimolduressonsardina/core/db';
 import { configTableKeys } from '../lib/database/config-table';
+import { fileTableKeys } from '../lib/database/file-table';
 import { orderAuditTrailTableKeys } from '../lib/database/order-audit-trail-table';
 import { orderSetTableKeys } from '../lib/database/order-set-table';
 
@@ -39,8 +39,7 @@ const legacyTableBuilders = {
 	ORDER_TABLE: orderTableBuilder,
 	CUSTOMER_TABLE: customerTableBuilder,
 	CALCULATED_ITEM_ORDER_TABLE: calculatedItemTableBuilder,
-	LIST_PRICING_TABLE: listPricingTableBuilder,
-	FILE_TABLE: fileTableBuilder
+	LIST_PRICING_TABLE: listPricingTableBuilder
 };
 
 const keySchema = (i: IDynamoDbIndex): KeySchemaElement[] => [
@@ -63,9 +62,10 @@ const ignoreExisting = (e: unknown) => {
 
 const reset = process.env.SEED_RESET === 'true';
 const configTableName = process.env.CONFIG_TABLE;
+const fileTableName = process.env.FILE_TABLE;
 const orderSetTableName = process.env.ORDER_SET_TABLE;
 const orderAuditTrailTableName = process.env.ORDER_AUDIT_TRAIL_TABLE;
-if (!configTableName || !orderSetTableName || !orderAuditTrailTableName) {
+if (!configTableName || !fileTableName || !orderSetTableName || !orderAuditTrailTableName) {
 	throw new Error('Table name must be set');
 }
 
@@ -93,18 +93,23 @@ const tables: CreateTableCommandInput[] = Object.entries(legacyTableBuilders).ma
 	}
 );
 
-tables.push({
-	TableName: configTableName,
-	BillingMode: 'PAY_PER_REQUEST',
-	KeySchema: [
-		{ AttributeName: configTableKeys.partitionKey, KeyType: 'HASH' },
-		{ AttributeName: configTableKeys.sortKey, KeyType: 'RANGE' }
-	],
-	AttributeDefinitions: [
-		{ AttributeName: configTableKeys.partitionKey, AttributeType: 'S' },
-		{ AttributeName: configTableKeys.sortKey, AttributeType: 'S' }
-	]
-});
+for (const [tableName, keys] of [
+	[configTableName, configTableKeys],
+	[fileTableName, fileTableKeys]
+] as const) {
+	tables.push({
+		TableName: tableName,
+		BillingMode: 'PAY_PER_REQUEST',
+		KeySchema: [
+			{ AttributeName: keys.partitionKey, KeyType: 'HASH' },
+			{ AttributeName: keys.sortKey, KeyType: 'RANGE' }
+		],
+		AttributeDefinitions: [
+			{ AttributeName: keys.partitionKey, AttributeType: 'S' },
+			{ AttributeName: keys.sortKey, AttributeType: 'S' }
+		]
+	});
+}
 
 tables.push({
 	TableName: orderSetTableName,

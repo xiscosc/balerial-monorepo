@@ -2,11 +2,11 @@ import { AttributeType, BillingMode, ProjectionType, Table } from 'aws-cdk-lib/a
 import { Construct } from 'constructs';
 import type { DynamoTableSet, TableInfo } from '../types';
 import { configTableKeys } from './config-table';
+import { fileTableKeys } from './file-table';
 import { orderAuditTrailTableKeys } from './order-audit-trail-table';
 import { orderSetTableKeys } from './order-set-table';
 import {
 	customerTableBuilder,
-	fileTableBuilder,
 	orderTableBuilder,
 	listPricingTableBuilder,
 	calculatedItemTableBuilder
@@ -28,8 +28,8 @@ export function createDynamoTables({
 			orderTable: createOrderTable(scope, envName),
 			calculatedItemOrderTable: createCalculatedItemOrderTable(scope, envName),
 			listPricingTable: createListPricingTable(scope, envName),
-			fileTable: createFileTable(scope, envName),
-			configTable: createConfigTable(scope, envName),
+			fileTable: createCompositeKeyTable(scope, envName, 'file', fileTableKeys),
+			configTable: createCompositeKeyTable(scope, envName, 'config', configTableKeys),
 			orderSetTable: createOrderSetTable(scope, envName)
 		},
 		analyticsTables: {
@@ -55,12 +55,17 @@ function createCustomerTable(scope: Construct, envName: string): TableInfo {
 	};
 }
 
-function createConfigTable(scope: Construct, envName: string): TableInfo {
-	const tableName = `${envName}-config`;
+function createCompositeKeyTable(
+	scope: Construct,
+	envName: string,
+	name: string,
+	keys: { partitionKey: string; sortKey: string }
+): TableInfo {
+	const tableName = `${envName}-${name}`;
 	const table = new Table(scope, `${tableName}-table`, {
 		tableName,
-		partitionKey: { name: configTableKeys.partitionKey, type: AttributeType.STRING },
-		sortKey: { name: configTableKeys.sortKey, type: AttributeType.STRING },
+		partitionKey: { name: keys.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: keys.sortKey, type: AttributeType.STRING },
 		billingMode: BillingMode.PAY_PER_REQUEST,
 		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
 	});
@@ -68,17 +73,6 @@ function createConfigTable(scope: Construct, envName: string): TableInfo {
 		table,
 		primaryIndexIsPublic: false,
 		publicSecondaryIndexes: []
-	};
-}
-
-function createFileTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = fileTableBuilder.setTableName(`${envName}-file`).build();
-	const table = createTable(scope, envName, `${envName}-file`, balerialTable.getPrimaryIndex());
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
-	return {
-		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
 	};
 }
 
