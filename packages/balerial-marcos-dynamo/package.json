@@ -3,6 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"exports": {
+		"./calculated-item": "./src/calculated-item.ts",
 		"./config": "./src/config.ts",
 		"./file": "./src/file.ts",
 		"./order-audit-trail": "./src/order-audit-trail.ts",

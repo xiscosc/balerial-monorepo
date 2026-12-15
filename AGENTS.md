@@ -46,11 +46,11 @@ balerial-s3           ──▶ AWS SDK (S3)
 
 Persistence is moving from `@balerial/dynamo`'s `BalerialDynamoRepository` in `marcos-core` to [DynamoDB Toolbox](https://www.dynamodbtoolbox.com/) entities in `balerial-marcos-dynamo`. Both approaches coexist until the migration is finished.
 
-| Repository                                         | Status                                                   |
-| -------------------------------------------------- | -------------------------------------------------------- |
-| Config, OrderSet, OrderAuditTrail, File            | Migrated: `packages/balerial-marcos-dynamo/src/`         |
-| Order, Customer, ListPricing, CalculatedItem       | Pending: `packages/marcos-core/src/repository/dynamodb/` |
-| PublicOrder, PublicCustomer                        | Pending: `packages/marcos-core/src/repository/dynamodb/` |
+| Repository                                              | Status                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| Config, OrderSet, OrderAuditTrail, File, CalculatedItem | Migrated: `packages/balerial-marcos-dynamo/src/`         |
+| Order, Customer, ListPricing                            | Pending: `packages/marcos-core/src/repository/dynamodb/` |
+| PublicOrder, PublicCustomer                             | Pending: `packages/marcos-core/src/repository/dynamodb/` |
 
 - Migrated tables define their keys and indexes in `apps/marcos-aws/lib/database/*-table.ts`. Pending tables still use the builders in `marcos-core/src/repository/dynamodb/table/table.builders.dynamodb.ts`.
 - New repositories go in `balerial-marcos-dynamo` with Toolbox, never in `marcos-core`.

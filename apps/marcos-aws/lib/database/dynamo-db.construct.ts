@@ -1,6 +1,7 @@
 import { AttributeType, BillingMode, ProjectionType, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { Construct } from 'constructs';
 import type { DynamoTableSet, TableInfo } from '../types';
+import { calculatedItemTableKeys } from './calculated-item-table';
 import { configTableKeys } from './config-table';
 import { fileTableKeys } from './file-table';
 import { orderAuditTrailTableKeys } from './order-audit-trail-table';
@@ -8,8 +9,7 @@ import { orderSetTableKeys } from './order-set-table';
 import {
 	customerTableBuilder,
 	orderTableBuilder,
-	listPricingTableBuilder,
-	calculatedItemTableBuilder
+	listPricingTableBuilder
 } from '@marcsimolduressonsardina/core/db';
 
 import { IPrimaryDynamoDbIndex, ISecondaryDynamoDbIndex } from '@balerial/dynamo/type';
@@ -125,20 +125,17 @@ function createListPricingTable(scope: Construct, envName: string): TableInfo {
 }
 
 function createCalculatedItemOrderTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = calculatedItemTableBuilder
-		.setTableName(`${envName}-calculated-item-order`)
-		.build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-calculated-item-order`,
-		balerialTable.getPrimaryIndex()
-	);
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-calculated-item-order`;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: calculatedItemTableKeys.partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: true,
+		publicSecondaryIndexes: []
 	};
 }
 
