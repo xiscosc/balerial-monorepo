@@ -8,14 +8,12 @@
 	// Each contour needs the same sequence of SVG commands for smooth interpolation.
 	const outlines = {
 		order:
-			'M13 2.25 L20 6.25 Q21 6.8 21 8 L21 16 Q21 17.2 20 17.75 L13 21.75 Q12 22.25 11 21.75 L4 17.75 Q3 17.2 3 16 L3 8 Q3 6.8 4 6.25 L11 2.25 Q12 1.75 13 2.25',
-		quote:
-			'M16 4 L18 4 Q20 4 20 6 L20 20 Q20 22 18 22 L13 22 Q12 22 11 22 L6 22 Q4 22 4 20 L4 6 Q4 4 6 4 L8 4 Q8 4 8 4',
-		note: 'M14 2 L19.4 7.4 Q20 8 20 9 L20 20 Q20 22 18 22 L13 22 Q12 22 11 22 L6 22 Q4 22 4 20 L4 4 Q4 2 6 2 L13 2 Q14 2 14 2',
-		qr: 'M6 3 L7 3 Q8 3 8 4 L8 7 Q8 8 7 8 L6 8 Q5.5 8 5 8 L4 8 Q3 8 3 7 L3 4 Q3 3 4 3 L5 3 Q5.5 3 6 3',
-		list: 'M6 4 L8 4 Q9 4 9 5 L9 9 Q9 10 8 10 L7 10 Q6 10 5 10 L4 10 Q3 10 3 9 L3 5 Q3 4 4 4 L5 4 Q5.5 4 6 4',
+			'M13 2.25 L20 6.25 C20.67 6.62 21 7.2 21 8 L21 16 C21 16.8 20.67 17.38 20 17.75 L13 21.75 Q12 22.25 11 21.75 L4 17.75 C3.33 17.38 3 16.8 3 16 L3 8 C3 7.2 3.33 6.62 4 6.25 L11 2.25 C11.67 1.92 12.33 1.92 13 2.25',
+		qr: 'M6 3 L7 3 C7.67 3 8 3.33 8 4 L8 7 C8 7.67 7.67 8 7 8 L6 8 Q5.5 8 5 8 L4 8 C3.33 8 3 7.67 3 7 L3 4 C3 3.33 3.33 3 4 3 L5 3 C5.33 3 5.67 3 6 3',
+		cloud:
+			'M15.7 10 L17.5 10 C20 10 22 12 22 14.5 L22 14.5 C22 17 20 19 17.5 19 L14 19 Q13 19 12 19 L9 19 C5.13 19 2 15.87 2 12 L2 12 C2 8.13 5.13 5 9 5 L9 5 C12.1 5 14.8 7 15.7 10',
 		truck:
-			'M8 4 L12 4 Q14 4 14 6 L14 17 Q14 18 14 18 L9 18 Q7 18 5 18 L3 18 Q2 18 2 17 L2 6 Q2 4 4 4 L7 4 Q7.5 4 8 4'
+			'M8 4 L12 4 C13.33 4 14 4.67 14 6 L14 17 C14 17.67 14 18 14 18 L9 18 Q7 18 5 18 L3 18 C2.33 18 2 17.67 2 17 L2 6 C2 4.67 2.67 4 4 4 L7 4 C7.33 4 7.67 4 8 4'
 	};
 
 	// Hold each outline for one beat, then morph to the next over one beat.
@@ -75,25 +73,12 @@
 			<path d="M3.3 7 12 12 20.7 7 M12 12V22 M7.5 4.3 16.5 9.4" />
 		</g>
 		<g opacity="0">
-			{@render fadeDetails('quote')}
-			<rect x="8" y="2" width="8" height="4" rx="1" />
-			<path d="M8 11h0.01 M12 11h4 M8 16h0.01 M12 16h4" />
-		</g>
-		<g opacity="0">
-			{@render fadeDetails('note')}
-			<path d="M14 2v5q0 1 1 1h4.8 M9 15h6 M12 12v6" />
-		</g>
-		<g opacity="0">
 			{@render fadeDetails('qr')}
 			<rect x="16" y="3" width="5" height="5" rx="1" />
 			<rect x="3" y="16" width="5" height="5" rx="1" />
 			<path
 				d="M21 16h-3q-2 0-2 2v3 M21 21v.01 M12 7v3q0 2-2 2H7 M3 12h.01 M12 3h.01 M12 16v.01 M16 12h1 M21 12v.01 M12 21v-1"
 			/>
-		</g>
-		<g opacity="0">
-			{@render fadeDetails('list')}
-			<path d="M13 5h8 M13 12h8 M13 19h8 M3 17l2 2 4-4" />
 		</g>
 		<g opacity="0">
 			{@render fadeDetails('truck')}
