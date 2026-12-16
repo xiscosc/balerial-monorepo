@@ -10,9 +10,7 @@
 </script>
 
 <div class="flex w-full flex-col items-center justify-center gap-2 text-gray-900!">
-	<div class="animate-spin">
-		<Icon size={IconSize.XXL} type={IconType.LOADING_BALL} />
-	</div>
+	<Icon size={IconSize.XXL} type={IconType.LOADING_BALL} />
 	{#if text != ''}
 		<span class="text-md">
 			{#if text != null}

@@ -255,7 +255,7 @@
 							class:text-green-700={!orderListBulkOperationState.isBulkOperationLoading()}
 							class:text-gray-900={orderListBulkOperationState.isBulkOperationLoading()}
 						>
-							<div class:animate-spin={orderListBulkOperationState.isBulkOperationLoading()}>
+							<div class="shrink-0">
 								<Icon
 									type={orderListBulkOperationState.isBulkOperationLoading()
 										? IconType.LOADING_BALL
