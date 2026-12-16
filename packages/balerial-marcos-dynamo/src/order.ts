@@ -46,7 +46,7 @@ const itemSchema = map({
 	pp: number(),
 	ppDimensions: ppDimensionsSchema.optional(),
 	description: string(),
-	normalizedDescription: string(),
+	normalizedDescription: string().optional(),
 	predefinedObservations: list(string()),
 	observations: string(),
 	quantity: number(),
@@ -64,7 +64,7 @@ const orderSchema = item({
 	customerUuid: string(),
 	timestamp: number(),
 	storeId: string(),
-	userId: string(),
+	userId: string().optional(),
 	userName: string(),
 	amountPayed: number(),
 	item: itemSchema,
@@ -72,7 +72,7 @@ const orderSchema = item({
 	hasArrow: boolean().optional(),
 	location: string().optional(),
 	notified: boolean().optional(),
-	publicId: string(),
+	publicId: string().optional(),
 	invoiced: boolean().optional()
 } satisfies Record<keyof OrderDto, unknown>);
 
@@ -121,7 +121,7 @@ export class PublicOrderRepositoryDynamoDb {
 			.query({ index: 'shortId', partition: shortId })
 			.options({ reverse: true, maxPages: Infinity, filters: { Order: notDeleted } })
 			.send();
-		return Items?.[0] ?? null;
+		return (Items?.[0] as OrderDto | undefined) ?? null;
 	}
 }
 
@@ -147,7 +147,7 @@ export class OrderRepositoryDynamoDb {
 				filters: { Order: { and: [{ attr: 'storeId', eq: this.storeId }, notDeleted] } }
 			})
 			.send();
-		return Items ?? [];
+		return (Items ?? []) as OrderDto[];
 	}
 
 	async getOrderById(orderId: string): Promise<OrderDto | null> {
@@ -169,7 +169,8 @@ export class OrderRepositoryDynamoDb {
 			const command = this.entity.table.build(BatchGetCommand).requests(...requests);
 			const { Responses } = await execute(command);
 			for (const order of Responses?.[0] ?? []) {
-				if (order?.storeId === this.storeId && order.status !== 'deleted') orders.push(order);
+				if (order?.storeId === this.storeId && order.status !== 'deleted')
+					orders.push(order as OrderDto);
 			}
 		}
 		return orders;
@@ -204,7 +205,7 @@ export class OrderRepositoryDynamoDb {
 		const { Items } = await this.statusQuery(status)
 			.options((options) => ({ ...options, reverse: true, maxPages: Infinity }))
 			.send();
-		return Items ?? [];
+		return (Items ?? []) as OrderDto[];
 	}
 
 	async getOrdersByStatusPaginated(
@@ -225,7 +226,7 @@ export class OrderRepositoryDynamoDb {
 					limit: pageSize - elements.length
 				}))
 				.send();
-			elements.push(...(Items ?? []));
+			elements.push(...((Items ?? []) as OrderDto[]));
 			endKey = LastEvaluatedKey;
 		} while (endKey && elements.length < pageSize);
 		return { elements, endKey };
@@ -240,7 +241,7 @@ export class OrderRepositoryDynamoDb {
 		const { Items } = await this.statusQuery(status, customerUuid, query)
 			.options((options) => ({ ...options, reverse: descendent, maxPages: Infinity }))
 			.send();
-		return Items ?? [];
+		return (Items ?? []) as OrderDto[];
 	}
 
 	async createOrder(order: OrderDto): Promise<void> {
