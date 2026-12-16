@@ -1,10 +1,9 @@
 <script lang="ts">
 	import type { LayoutData } from './$types';
-	import { navigating, page } from '$app/state';
+	import { navigating } from '$app/state';
 
 	import { resolve } from '$app/paths';
 	import '../../app.css';
-	import AppSplash from '@/components/generic/AppSplash.svelte';
 	import Loading from '@/components/generic/Loading.svelte';
 	import { IconType } from '@/components/generic/icon/icon.enum';
 	import Icon from '@/components/generic/icon/Icon.svelte';
@@ -25,11 +24,6 @@
 	}
 
 	let { data, children }: Props = $props();
-
-	// Capture the entry route once so navigating home doesn't replay the splash.
-	const entryPath = page.url.pathname;
-	const startedOnHome = entryPath === resolve('/') || entryPath === resolve('/external');
-	let headerLogo = $state<HTMLElement>();
 
 	Tracking.init(data.envName, data.user);
 	injectSpeedInsights();
@@ -108,10 +102,7 @@
 				<Icon type={IconType.HOME} />
 			</a>
 
-			<div
-				bind:this={headerLogo}
-				class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2"
-			>
+			<div class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2">
 				<Icon type={IconType.LOGO} />
 			</div>
 
@@ -184,10 +175,6 @@
 
 	<ActionBar />
 </div>
-
-{#if startedOnHome}
-	<AppSplash {headerLogo} />
-{/if}
 
 <Toaster richColors />
 
