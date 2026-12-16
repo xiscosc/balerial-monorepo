@@ -54,6 +54,7 @@
 		FileText,
 		CalendarCheck,
 		CloudCog,
+		LoaderCircle,
 		BookAlert,
 		BookCheck,
 		Lock,
@@ -64,7 +65,6 @@
 		WifiOff
 	} from 'lucide-svelte';
 	import { IconSize, IconType } from '@/components/generic/icon/icon.enum';
-	import Spinner from './Spinner.svelte';
 	import { siWhatsapp } from 'simple-icons';
 	import type { ComponentType } from 'svelte';
 
@@ -184,7 +184,7 @@
 		<path d={siWhatsapp.path} />
 	</svg>
 {:else if type === IconType.LOADING_BALL}
-	<Spinner {size} />
+	<LoaderCircle {size} class="motion-safe:animate-spin" aria-hidden="true" />
 {:else if isLogo}
 	<svg
 		role="img"
