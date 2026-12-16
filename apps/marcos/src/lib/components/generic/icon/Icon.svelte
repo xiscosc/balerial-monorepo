@@ -137,6 +137,7 @@
 		[IconType.DOCUMENT]: FileText,
 		[IconType.DAY]: CalendarCheck,
 		[IconType.CHANGELOG]: CloudCog,
+		[IconType.LOADING_BALL]: LoaderCircle,
 		[IconType.INVOICED]: BookCheck,
 		[IconType.NOT_INVOICED]: BookAlert,
 		[IconType.SECURITY]: Lock,
@@ -183,8 +184,6 @@
 		<title>{siWhatsapp.title}</title>
 		<path d={siWhatsapp.path} />
 	</svg>
-{:else if type === IconType.LOADING_BALL}
-	<LoaderCircle {size} class="motion-safe:animate-spin" aria-hidden="true" />
 {:else if isLogo}
 	<svg
 		role="img"
