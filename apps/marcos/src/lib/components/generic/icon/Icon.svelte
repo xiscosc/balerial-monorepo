@@ -164,6 +164,8 @@
 				return 'h-7 w-7';
 			case IconSize.XL:
 				return 'h-8 w-8';
+			case IconSize.XXXL:
+				return 'h-16 w-16';
 			default:
 				return 'h-6 w-6';
 		}
@@ -183,7 +185,20 @@
 		<path d={siWhatsapp.path} />
 	</svg>
 {:else if isLogo}
-	<img src="/mmss_favicon_black.ico" alt="Icon" class={getLogoSizeClass(size)} />
+	<svg
+		role="img"
+		viewBox="0 0 64 64"
+		class={getLogoSizeClass(size)}
+		fill="none"
+		stroke="#1d1d1b"
+		stroke-width="3.8"
+	>
+		<title>Marcs i Moldures Son Sardina</title>
+		<path
+			transform="rotate(6.6 32.3 32.3)"
+			d="M6.7 49.5V17.5A10.8 10.8 0 0 1 17.5 6.7H49.8 M57.9 15.3V47.1A10.8 10.8 0 0 1 47.1 57.9H15"
+		/>
+	</svg>
 {:else if IconComponent}
 	{#key type}
 		<IconComponent {size} />
