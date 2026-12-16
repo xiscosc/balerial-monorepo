@@ -19,8 +19,8 @@ CRUD + search for shop customers (`{ id, storeId, name, phone }`).
 - Reads: `getCustomerById`, `getCustomersByIds` (de-duped batch → map),
   `getCustomerByPhone`, `searchCustomers(query)` (normalised text search),
   `getAllCustomersPaginated(nextKey)`.
-- `indexCustomers()` re-reads every customer and re-writes it, refreshing the
-  persisted `normalizedName` search field (a maintenance / re-index op).
+- Creates and updates reject a phone number used by another customer in the
+  same store with `InvalidKeyError`.
 - `deleteCustomerById(id)`.
 
 Persistence: primary key `uuid`, plus a **`store` GSI** on
@@ -93,32 +93,28 @@ config, not created here.
 
 ## Persistence layer (DynamoDB)
 
-`ConfigService`, `OrderSetService`, and `OrderAuditTrailService` call their
-repositories in `@balerial/marcos-dynamo`. These repositories define the Toolbox
-entities. The config repository scopes operations to the configured store. The
+Services use the DynamoDB Toolbox repositories in `@balerial/marcos-dynamo`.
+`apps/marcos-aws` defines the keys and indexes for CDK and local seeding.
+
+The config repository scopes operations to the configured store. The
 order set repository reads by `uuid` or the `hash` index. The audit trail
-repository reads an order's entries newest first. `apps/marcos-aws` defines the
-keys and indexes for CDK and local seeding.
+repository reads an order's entries newest first. The file repository stores
+attachment metadata under `(orderUuid, fileUuid)` and lists files by descending
+`fileUuid`. The calculated item repository queries by `orderUuid` for public
+receipts and reads up to 100 orders per batch for the back office.
+The list pricing repository reads by `uuid` or the `type` index on `(type, id)`.
+The repository checks for duplicate price IDs within each type.
+The customer repository filters reads by store and checks the customer's
+store before writes. The customer list
+returns up to 25 customers per page in descending phone order. The separate
+public repository only queries a customer by `uuid` for `PublicReceiptService`.
 
-The other repositories wrap `@balerial/dynamo`'s `BalerialDynamoRepository` and
-own the DTO ⇄ domain translation.
-Their table and index shapes are defined in
-**`src/repository/dynamodb/table/table.builders.dynamodb.ts`** (exported via the
-`.../core/db` entry point so the CDK app in `apps/marcos-aws` can provision
-matching tables).
-
-| Table (builder)               | Primary key             | Secondary indexes (GSI)                                                                                                                           |
-| ----------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orderTableBuilder`           | `uuid`                  | `customer (customerUuid,timestamp)`, `shortId`, `status (status,timestamp)`, `store (storeId,timestamp)`, `publicId` — `shortId` exposed publicly |
-| `calculatedItemTableBuilder`  | `orderUuid`             | public primary index                                                                                                                              |
-| `customerTableBuilder`        | `uuid`                  | `store (storeId,phone)` — public primary index                                                                                                    |
-| `listPricingTableBuilder`     | `uuid`                  | `type (type,id)`                                                                                                                                  |
-| `fileTableBuilder`            | `(orderUuid, fileUuid)` | —                                                                                                                                                 |
-
-The `timestamp` sort keys make the time-range queries possible
-(same-day orders, audit entries for a day, etc.). `setPublicPrimaryIndex` /
-`setPublicSecondaryIndexes` mark which access paths the public, read-only store
-is allowed to use.
+`OrderService` reads orders for the configured store. UUID, public ID, batch
+and customer queries exclude deleted orders. The status index selects the
+requested status and supports customer and description filters. Paginated
+queries return up to 25 matching orders. `PublicReceiptService` uses the
+separate public repository to look up a non-deleted order by `shortId`
+across stores.
 
 **DTO vs domain**: DTOs use `uuid` where domain types use `id`, store dates as
 epoch millis (`timestamp`), and carry denormalised search fields

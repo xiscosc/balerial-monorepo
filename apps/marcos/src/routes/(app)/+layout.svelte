@@ -102,9 +102,7 @@
 				<Icon type={IconType.HOME} />
 			</a>
 
-			<div
-				class="pointer-events-none absolute inset-0 flex w-full items-center justify-center gap-3"
-			>
+			<div class="pointer-events-none absolute top-1/2 left-1/2 -translate-1/2">
 				<Icon type={IconType.LOGO} />
 			</div>
 

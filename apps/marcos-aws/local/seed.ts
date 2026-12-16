@@ -6,9 +6,7 @@ import {
 	waitUntilTableExists,
 	waitUntilTableNotExists,
 	DynamoDBClient,
-	type AttributeDefinition,
-	type CreateTableCommandInput,
-	type KeySchemaElement
+	type CreateTableCommandInput
 } from '@aws-sdk/client-dynamodb';
 import {
 	CreateBucketCommand,
@@ -17,43 +15,20 @@ import {
 	S3Client
 } from '@aws-sdk/client-s3';
 import { DynamoDBDocument, type BatchWriteCommandInput } from '@aws-sdk/lib-dynamodb';
-import type { IDynamoDbIndex } from '@balerial/dynamo/type';
-import {
-	calculatedItemTableBuilder,
-	customerTableBuilder,
-	fileTableBuilder,
-	listPricingTableBuilder,
-	orderTableBuilder
-} from '@marcsimolduressonsardina/core/db';
+import { calculatedItemTableKeys } from '../lib/database/calculated-item-table';
 import { configTableKeys } from '../lib/database/config-table';
+import { customerTableKeys } from '../lib/database/customer-table';
+import { fileTableKeys } from '../lib/database/file-table';
+import { listPricingTableKeys } from '../lib/database/list-pricing-table';
 import { orderAuditTrailTableKeys } from '../lib/database/order-audit-trail-table';
 import { orderSetTableKeys } from '../lib/database/order-set-table';
+import { orderTableKeys } from '../lib/database/order-table';
 
 const config = {
 	endpoint: 'https://127.0.0.1:9297',
 	region: process.env.AWS_REGION,
 	credentials: { accessKeyId: 'local', secretAccessKey: 'local' }
 };
-
-const legacyTableBuilders = {
-	ORDER_TABLE: orderTableBuilder,
-	CUSTOMER_TABLE: customerTableBuilder,
-	CALCULATED_ITEM_ORDER_TABLE: calculatedItemTableBuilder,
-	LIST_PRICING_TABLE: listPricingTableBuilder,
-	FILE_TABLE: fileTableBuilder
-};
-
-const keySchema = (i: IDynamoDbIndex): KeySchemaElement[] => [
-	{ AttributeName: i.partitionKeyName, KeyType: 'HASH' },
-	...(i.sortKeyName ? [{ AttributeName: i.sortKeyName, KeyType: 'RANGE' as const }] : [])
-];
-
-const attributes = (i: IDynamoDbIndex): AttributeDefinition[] => [
-	{ AttributeName: i.partitionKeyName, AttributeType: i.partitionKeyType },
-	...(i.sortKeyName && i.sortKeyType
-		? [{ AttributeName: i.sortKeyName, AttributeType: i.sortKeyType }]
-		: [])
-];
 
 const ignoreExisting = (e: unknown) => {
 	const name = (e as Error).name;
@@ -62,49 +37,103 @@ const ignoreExisting = (e: unknown) => {
 };
 
 const reset = process.env.SEED_RESET === 'true';
+const calculatedItemTableName = process.env.CALCULATED_ITEM_ORDER_TABLE;
 const configTableName = process.env.CONFIG_TABLE;
+const customerTableName = process.env.CUSTOMER_TABLE;
+const fileTableName = process.env.FILE_TABLE;
+const listPricingTableName = process.env.LIST_PRICING_TABLE;
+const orderTableName = process.env.ORDER_TABLE;
 const orderSetTableName = process.env.ORDER_SET_TABLE;
 const orderAuditTrailTableName = process.env.ORDER_AUDIT_TRAIL_TABLE;
-if (!configTableName || !orderSetTableName || !orderAuditTrailTableName) {
+if (
+	!calculatedItemTableName ||
+	!configTableName ||
+	!customerTableName ||
+	!fileTableName ||
+	!listPricingTableName ||
+	!orderTableName ||
+	!orderSetTableName ||
+	!orderAuditTrailTableName
+) {
 	throw new Error('Table name must be set');
 }
 
-const tables: CreateTableCommandInput[] = Object.entries(legacyTableBuilders).map(
-	([envKey, builder]) => {
-		const table = builder.setTableName(process.env[envKey]!).build();
-		const primary = table.getPrimaryIndex();
-		const secondary = table.getSecondaryIndexes();
-		const attributeDefinitions = [primary, ...secondary].flatMap(attributes);
-		return {
-			TableName: table.getTableName(),
-			BillingMode: 'PAY_PER_REQUEST',
-			KeySchema: keySchema(primary),
-			AttributeDefinitions: [
-				...new Map(attributeDefinitions.map((a) => [a.AttributeName, a])).values()
-			],
-			GlobalSecondaryIndexes: secondary.length
-				? secondary.map((i) => ({
-						IndexName: i.indexName,
-						KeySchema: keySchema(i),
-						Projection: { ProjectionType: 'ALL' }
-					}))
-				: undefined
-		};
-	}
-);
+const tables: CreateTableCommandInput[] = [];
 
 tables.push({
-	TableName: configTableName,
+	TableName: orderTableName,
 	BillingMode: 'PAY_PER_REQUEST',
-	KeySchema: [
-		{ AttributeName: configTableKeys.partitionKey, KeyType: 'HASH' },
-		{ AttributeName: configTableKeys.sortKey, KeyType: 'RANGE' }
-	],
+	KeySchema: [{ AttributeName: orderTableKeys.partitionKey, KeyType: 'HASH' }],
 	AttributeDefinitions: [
-		{ AttributeName: configTableKeys.partitionKey, AttributeType: 'S' },
-		{ AttributeName: configTableKeys.sortKey, AttributeType: 'S' }
+		{ AttributeName: orderTableKeys.partitionKey, AttributeType: 'S' },
+		{ AttributeName: orderTableKeys.storeIndex.sortKey, AttributeType: 'N' },
+		...orderTableKeys.indexes.map((index) => ({
+			AttributeName: index.partitionKey,
+			AttributeType: 'S' as const
+		}))
+	],
+	GlobalSecondaryIndexes: orderTableKeys.indexes.map((index) => ({
+		IndexName: index.name,
+		KeySchema: [
+			{ AttributeName: index.partitionKey, KeyType: 'HASH' },
+			...('sortKey' in index ? [{ AttributeName: index.sortKey, KeyType: 'RANGE' as const }] : [])
+		],
+		Projection: { ProjectionType: 'ALL' }
+	}))
+});
+
+tables.push({
+	TableName: calculatedItemTableName,
+	BillingMode: 'PAY_PER_REQUEST',
+	KeySchema: [{ AttributeName: calculatedItemTableKeys.partitionKey, KeyType: 'HASH' }],
+	AttributeDefinitions: [
+		{ AttributeName: calculatedItemTableKeys.partitionKey, AttributeType: 'S' }
 	]
 });
+
+for (const [tableName, keys] of [
+	[configTableName, configTableKeys],
+	[fileTableName, fileTableKeys]
+] as const) {
+	tables.push({
+		TableName: tableName,
+		BillingMode: 'PAY_PER_REQUEST',
+		KeySchema: [
+			{ AttributeName: keys.partitionKey, KeyType: 'HASH' },
+			{ AttributeName: keys.sortKey, KeyType: 'RANGE' }
+		],
+		AttributeDefinitions: [
+			{ AttributeName: keys.partitionKey, AttributeType: 'S' },
+			{ AttributeName: keys.sortKey, AttributeType: 'S' }
+		]
+	});
+}
+
+for (const [tableName, partitionKey, index] of [
+	[customerTableName, customerTableKeys.partitionKey, customerTableKeys.storeIndex],
+	[listPricingTableName, listPricingTableKeys.partitionKey, listPricingTableKeys.typeIndex]
+] as const) {
+	tables.push({
+		TableName: tableName,
+		BillingMode: 'PAY_PER_REQUEST',
+		KeySchema: [{ AttributeName: partitionKey, KeyType: 'HASH' }],
+		AttributeDefinitions: [
+			{ AttributeName: partitionKey, AttributeType: 'S' },
+			{ AttributeName: index.partitionKey, AttributeType: 'S' },
+			{ AttributeName: index.sortKey, AttributeType: 'S' }
+		],
+		GlobalSecondaryIndexes: [
+			{
+				IndexName: index.name,
+				KeySchema: [
+					{ AttributeName: index.partitionKey, KeyType: 'HASH' },
+					{ AttributeName: index.sortKey, KeyType: 'RANGE' }
+				],
+				Projection: { ProjectionType: 'ALL' }
+			}
+		]
+	});
+}
 
 tables.push({
 	TableName: orderSetTableName,

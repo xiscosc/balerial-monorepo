@@ -72,7 +72,6 @@
       "name": "mmss-aws",
       "version": "0.0.1",
       "dependencies": {
-        "@balerial/dynamo": "workspace:*",
         "@marcsimolduressonsardina/core": "workspace:*",
         "aws-cdk-lib": "2.278.0",
         "constructs": "10.8.1",
@@ -84,25 +83,6 @@
         "@aws-sdk/lib-dynamodb": "3.1182.0",
         "@types/node": "26.6.12",
         "aws-cdk": "2.1149.0",
-        "typescript": "7.0.2",
-      },
-    },
-    "packages/balerial-dynamo": {
-      "name": "@balerial/dynamo",
-      "version": "1.0.1",
-      "dependencies": {
-        "@aws-sdk/client-dynamodb": "3.1182.0",
-        "@aws-sdk/lib-dynamodb": "3.1182.0",
-        "aws-cdk-lib": "2.278.0",
-        "lodash": "4.18.1",
-        "pino": "10.4.0",
-        "pino-pretty": "13.2.0",
-      },
-      "devDependencies": {
-        "@repo/typescript-config": "workspace:*",
-        "@smithy/types": "4.20.0",
-        "@types/lodash": "4.17.28",
-        "@types/node": "26.6.12",
         "typescript": "7.0.2",
       },
     },
@@ -151,7 +131,6 @@
       "name": "@marcsimolduressonsardina/core",
       "version": "2.0.0",
       "dependencies": {
-        "@balerial/dynamo": "workspace:*",
         "@balerial/marcos-dynamo": "workspace:*",
         "@balerial/s3": "workspace:*",
         "@marcsimolduressonsardina/contracts": "workspace:*",
@@ -240,8 +219,6 @@
     "@aws/lambda-invoke-store": ["@aws/lambda-invoke-store@0.3.0", "", {}, "sha512-sl4Bm6yiMNYrZKkqqDFWN0UfnWhlS8ivKxrYl+6t0gCLrqr8y3B2IqZZbFRkfaVVp7C/baApyh71P+LeE1A2sQ=="],
 
     "@babel/runtime": ["@babel/runtime@7.29.10", "", {}, "sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA=="],
-
-    "@balerial/dynamo": ["@balerial/dynamo@workspace:packages/balerial-dynamo"],
 
     "@balerial/marcos-dynamo": ["@balerial/marcos-dynamo@workspace:packages/balerial-marcos-dynamo"],
 
@@ -587,8 +564,6 @@
 
     "@types/estree": ["@types/estree@1.0.10", "", {}, "sha512-lTyOMnOcmRBzdCv6/4zUZCrEhV0xrqQiUZBZtVcbmLHBXKLnN8q89v/wKRF/Q0HbwVsqbIG3o5HDoFl9sduM+g=="],
 
-    "@types/lodash": ["@types/lodash@4.17.28", "", {}, "sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA=="],
-
     "@types/luxon": ["@types/luxon@3.7.6", "", {}, "sha512-6KSjliQAXK8ZLgFQO4B7iE4Rpf/B3rItzCFuXezBY/XIAGxOdLd7vRNK9/StRPwiS/yJsVbB7HKpW46B8tcEuQ=="],
 
     "@types/mime-types": ["@types/mime-types@3.0.1", "", {}, "sha512-xRMsfuQbnRq1Ef+C+RKaENOxXX87Ygl38W1vDfPHRku02TgQr+Qd8iivLtAMcR0KF5/29xlnFihkTlbqFrGOVQ=="],
@@ -866,8 +841,6 @@
     "locate-character": ["locate-character@3.0.0", "", {}, "sha512-SW13ws7BjaeJ6p7Q6CO2nchbYEc3X3J6WrmTTDto7yMPqVSZTUyY5Tjbid+Ab8gLnATtygYtiDIJGQRRn2ZOiA=="],
 
     "locate-path": ["locate-path@5.0.0", "", { "dependencies": { "p-locate": "^4.1.0" } }, "sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g=="],
-
-    "lodash": ["lodash@4.18.1", "", {}, "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q=="],
 
     "lru-cache": ["lru-cache@11.5.3", "", {}, "sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg=="],
 

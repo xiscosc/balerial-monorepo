@@ -1,19 +1,14 @@
 import { AttributeType, BillingMode, ProjectionType, Table } from 'aws-cdk-lib/aws-dynamodb';
 import { Construct } from 'constructs';
 import type { DynamoTableSet, TableInfo } from '../types';
+import { calculatedItemTableKeys } from './calculated-item-table';
 import { configTableKeys } from './config-table';
+import { customerTableKeys } from './customer-table';
+import { fileTableKeys } from './file-table';
+import { listPricingTableKeys } from './list-pricing-table';
 import { orderAuditTrailTableKeys } from './order-audit-trail-table';
 import { orderSetTableKeys } from './order-set-table';
-import {
-	customerTableBuilder,
-	fileTableBuilder,
-	orderTableBuilder,
-	listPricingTableBuilder,
-	calculatedItemTableBuilder
-} from '@marcsimolduressonsardina/core/db';
-
-import { IPrimaryDynamoDbIndex, ISecondaryDynamoDbIndex } from '@balerial/dynamo/type';
-import { generateCdkIndexParams } from '@balerial/dynamo/tools';
+import { orderTableKeys } from './order-table';
 
 export function createDynamoTables({
 	scope,
@@ -28,8 +23,8 @@ export function createDynamoTables({
 			orderTable: createOrderTable(scope, envName),
 			calculatedItemOrderTable: createCalculatedItemOrderTable(scope, envName),
 			listPricingTable: createListPricingTable(scope, envName),
-			fileTable: createFileTable(scope, envName),
-			configTable: createConfigTable(scope, envName),
+			fileTable: createCompositeKeyTable(scope, envName, 'file', fileTableKeys),
+			configTable: createCompositeKeyTable(scope, envName, 'config', configTableKeys),
 			orderSetTable: createOrderSetTable(scope, envName)
 		},
 		analyticsTables: {
@@ -39,28 +34,38 @@ export function createDynamoTables({
 }
 
 function createCustomerTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = customerTableBuilder.setTableName(`${envName}-customer-v2`).build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-customer-v2`,
-		balerialTable.getPrimaryIndex()
-	);
-
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-customer-v2`;
+	const { partitionKey, storeIndex } = customerTableKeys;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
+	table.addGlobalSecondaryIndex({
+		indexName: storeIndex.name,
+		partitionKey: { name: storeIndex.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: storeIndex.sortKey, type: AttributeType.STRING },
+		projectionType: ProjectionType.ALL
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: true,
+		publicSecondaryIndexes: []
 	};
 }
 
-function createConfigTable(scope: Construct, envName: string): TableInfo {
-	const tableName = `${envName}-config`;
+function createCompositeKeyTable(
+	scope: Construct,
+	envName: string,
+	name: string,
+	keys: { partitionKey: string; sortKey: string }
+): TableInfo {
+	const tableName = `${envName}-${name}`;
 	const table = new Table(scope, `${tableName}-table`, {
 		tableName,
-		partitionKey: { name: configTableKeys.partitionKey, type: AttributeType.STRING },
-		sortKey: { name: configTableKeys.sortKey, type: AttributeType.STRING },
+		partitionKey: { name: keys.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: keys.sortKey, type: AttributeType.STRING },
 		billingMode: BillingMode.PAY_PER_REQUEST,
 		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
 	});
@@ -68,17 +73,6 @@ function createConfigTable(scope: Construct, envName: string): TableInfo {
 		table,
 		primaryIndexIsPublic: false,
 		publicSecondaryIndexes: []
-	};
-}
-
-function createFileTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = fileTableBuilder.setTableName(`${envName}-file`).build();
-	const table = createTable(scope, envName, `${envName}-file`, balerialTable.getPrimaryIndex());
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
-	return {
-		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
 	};
 }
 
@@ -104,47 +98,62 @@ function createOrderSetTable(scope: Construct, envName: string): TableInfo {
 }
 
 function createOrderTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = orderTableBuilder.setTableName(`${envName}-order-v2`).build();
-	const table = createTable(scope, envName, `${envName}-order-v2`, balerialTable.getPrimaryIndex());
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-order-v2`;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: orderTableKeys.partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
+	for (const index of orderTableKeys.indexes) {
+		table.addGlobalSecondaryIndex({
+			indexName: index.name,
+			partitionKey: { name: index.partitionKey, type: AttributeType.STRING },
+			sortKey: 'sortKey' in index ? { name: index.sortKey, type: AttributeType.NUMBER } : undefined,
+			projectionType: ProjectionType.ALL
+		});
+	}
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: false,
+		publicSecondaryIndexes: [orderTableKeys.shortIdIndex.name]
 	};
 }
 
 function createListPricingTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = listPricingTableBuilder.setTableName(`${envName}-list-pricing-v2`).build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-list-pricing-v2`,
-		balerialTable.getPrimaryIndex()
-	);
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-list-pricing-v2`;
+	const { partitionKey, typeIndex } = listPricingTableKeys;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
+	table.addGlobalSecondaryIndex({
+		indexName: typeIndex.name,
+		partitionKey: { name: typeIndex.partitionKey, type: AttributeType.STRING },
+		sortKey: { name: typeIndex.sortKey, type: AttributeType.STRING },
+		projectionType: ProjectionType.ALL
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: false,
+		publicSecondaryIndexes: []
 	};
 }
 
 function createCalculatedItemOrderTable(scope: Construct, envName: string): TableInfo {
-	const balerialTable = calculatedItemTableBuilder
-		.setTableName(`${envName}-calculated-item-order`)
-		.build();
-	const table = createTable(
-		scope,
-		envName,
-		`${envName}-calculated-item-order`,
-		balerialTable.getPrimaryIndex()
-	);
-	addSecondaryIndexes(balerialTable.getSecondaryIndexes(), table);
+	const tableName = `${envName}-calculated-item-order`;
+	const table = new Table(scope, `${tableName}-table`, {
+		tableName,
+		partitionKey: { name: calculatedItemTableKeys.partitionKey, type: AttributeType.STRING },
+		billingMode: BillingMode.PAY_PER_REQUEST,
+		pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: envName === 'prod' }
+	});
 	return {
 		table,
-		primaryIndexIsPublic: balerialTable.getPrimaryIndexIsPublic(),
-		publicSecondaryIndexes: balerialTable.getPublicSecondaryIndexNames()
+		primaryIndexIsPublic: true,
+		publicSecondaryIndexes: []
 	};
 }
 
@@ -170,29 +179,4 @@ function createOrderAuditTrailTable(scope: Construct, envName: string): TableInf
 		primaryIndexIsPublic: false,
 		publicSecondaryIndexes: []
 	};
-}
-
-function createTable(
-	scope: Construct,
-	envName: string,
-	tableName: string,
-	index: IPrimaryDynamoDbIndex
-): Table {
-	return new Table(scope, `${tableName}-table`, {
-		tableName,
-		...generateCdkIndexParams(index),
-		billingMode: BillingMode.PAY_PER_REQUEST,
-		pointInTimeRecoverySpecification: {
-			pointInTimeRecoveryEnabled: envName === 'prod'
-		}
-	});
-}
-
-function addSecondaryIndexes(indexes: ISecondaryDynamoDbIndex[], table: Table) {
-	indexes.forEach((index) => {
-		table.addGlobalSecondaryIndex({
-			indexName: index.indexName,
-			...generateCdkIndexParams(index)
-		});
-	});
 }
