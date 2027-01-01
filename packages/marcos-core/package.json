@@ -8,7 +8,6 @@
 		"./util": "./src/utilities/index.ts",
 		"./service": "./src/service/index.ts",
 		"./dto": "./src/service/dto/order-creation.dto.ts",
-		"./db": "./src/repository/dynamodb/table/table.builders.dynamodb.ts",
 		"./error": "./src/error/index.ts",
 		"./config": "./src/configuration/core-configuration.interface.ts",
 		"./data": "./src/data/mold-price.loader.ts",
@@ -27,7 +26,6 @@
 		"typescript": "7.0.2"
 	},
 	"dependencies": {
-		"@balerial/dynamo": "workspace:*",
 		"@balerial/marcos-dynamo": "workspace:*",
 		"@balerial/s3": "workspace:*",
 		"@marcsimolduressonsardina/contracts": "workspace:*",

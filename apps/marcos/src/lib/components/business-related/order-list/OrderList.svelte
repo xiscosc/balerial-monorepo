@@ -249,18 +249,14 @@
 						</MarcosButton>
 					</div>
 				{:else}
+					{@const isBulkLoading = orderListBulkOperationState.isBulkOperationLoading()}
 					<div class="flex flex-col gap-2">
-						<div
-							class="text-md flex flex-row gap-2"
-							class:text-green-700={!orderListBulkOperationState.isBulkOperationLoading()}
-							class:text-gray-900={orderListBulkOperationState.isBulkOperationLoading()}
-						>
-							<div class:animate-spin={orderListBulkOperationState.isBulkOperationLoading()}>
-								<Icon
-									type={orderListBulkOperationState.isBulkOperationLoading()
-										? IconType.LOADING_BALL
-										: IconType.DONE}
-								></Icon>
+						<div class={['text-md flex gap-2', isBulkLoading ? 'text-gray-900' : 'text-green-700']}>
+							<div
+								class={['shrink-0 self-start', isBulkLoading && 'motion-safe:animate-spin']}
+								aria-hidden="true"
+							>
+								<Icon type={isBulkLoading ? IconType.LOADING_BALL : IconType.DONE} />
 							</div>
 							<span>{orderListBulkOperationState.getBulkOperationActionText()}</span>
 						</div>

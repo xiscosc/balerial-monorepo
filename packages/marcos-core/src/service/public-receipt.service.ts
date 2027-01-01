@@ -1,6 +1,7 @@
 import { type ICorePublicConfiguration } from '../configuration/core-configuration.interface';
-import { PublicCustomerRepositoryDynamoDb } from '../repository/dynamodb/public-customer.repository.dynamodb';
-import { PublicOrderRepositoryDynamoDb } from '../repository/dynamodb/public-order.repository.dynamodb';
+import { PublicCustomerRepositoryDynamoDb } from '@balerial/marcos-dynamo/customer';
+import { getClientConfiguration } from '../configuration/configuration.util';
+import { PublicOrderRepositoryDynamoDb } from '@balerial/marcos-dynamo/order';
 import type { FullOrder } from '@marcsimolduressonsardina/contracts/type';
 import { CalculatedItemService } from './calculated-item.service';
 import { CustomerService } from './customer.service';
@@ -12,8 +13,14 @@ export class PublicReceiptService {
 	private readonly calculatedItemService: CalculatedItemService;
 
 	constructor(config: ICorePublicConfiguration, calculatedItemService: CalculatedItemService) {
-		this.publicCustomerRepository = new PublicCustomerRepositoryDynamoDb(config);
-		this.publicOrderRepository = new PublicOrderRepositoryDynamoDb(config);
+		this.publicCustomerRepository = new PublicCustomerRepositoryDynamoDb(
+			config.customerTable,
+			getClientConfiguration(config)
+		);
+		this.publicOrderRepository = new PublicOrderRepositoryDynamoDb(
+			config.orderTable,
+			getClientConfiguration(config)
+		);
 		this.calculatedItemService = calculatedItemService;
 	}
 

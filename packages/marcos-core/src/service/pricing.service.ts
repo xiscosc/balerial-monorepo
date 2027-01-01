@@ -12,8 +12,9 @@ import {
 	leftoverPricing12
 } from '../data/static-pricing';
 import type { ListPriceDto } from '@marcsimolduressonsardina/contracts/dto';
-import { ListPricingRepositoryDynamoDb } from '../repository/dynamodb/list-pricing.repository.dynamodb';
-import { InvalidSizeError } from '../error';
+import { ListPricingRepositoryDynamoDb } from '@balerial/marcos-dynamo/list-pricing';
+import { getClientConfiguration } from '../configuration/configuration.util';
+import { InvalidKeyError, InvalidSizeError } from '../error';
 import {
 	PricingUtilites,
 	fabricDefaultPricing,
@@ -37,7 +38,11 @@ export class PricingService {
 
 	constructor(config: ICoreConfiguration, markup?: number) {
 		this.markup = markup ? markup / 100 : 0;
-		this.listPricingRepository = new ListPricingRepositoryDynamoDb(config);
+		this.listPricingRepository = new ListPricingRepositoryDynamoDb(
+			config.listPricingTable,
+			getClientConfiguration(config),
+			InvalidKeyError
+		);
 	}
 
 	public async getPricingList(type: PricingType): Promise<ListPrice[]> {

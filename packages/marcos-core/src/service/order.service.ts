@@ -1,7 +1,8 @@
 import { v4 as uuidv4, validate as uuidValidate } from 'uuid';
 import { CustomerService } from './customer.service';
 import type { OrderDto, ItemDto } from '@marcsimolduressonsardina/contracts/dto';
-import { OrderRepositoryDynamoDb } from '../repository/dynamodb/order.repository.dynamodb';
+import { OrderRepositoryDynamoDb } from '@balerial/marcos-dynamo/order';
+import { getClientConfiguration } from '../configuration/configuration.util';
 import { CalculatedItemService } from './calculated-item.service';
 import { InvalidDataError } from '../error/invalid-data.error';
 import type {
@@ -60,7 +61,11 @@ export class OrderService {
 		calculatedItemService: CalculatedItemService,
 		pricingService: PricingService
 	) {
-		this.repository = new OrderRepositoryDynamoDb(config);
+		this.repository = new OrderRepositoryDynamoDb(
+			config.orderTable,
+			config.storeId,
+			getClientConfiguration(config)
+		);
 		this.customerService = customerService;
 		this.orderAuditTrailService = orderAuditTrailService;
 		this.calculatedItemService = calculatedItemService;

@@ -8,7 +8,7 @@ import {
 	type BatchGetCommandOutput,
 	type ScanCommandInput
 } from '@aws-sdk/lib-dynamodb';
-import { OrderSecondaryIndexNames } from '@marcsimolduressonsardina/core/db';
+import { orderTableKeys } from '../lib/database/order-table';
 import { tempCustomerUuid } from '@marcsimolduressonsardina/core/util';
 
 type Item = Record<string, any>;
@@ -104,9 +104,9 @@ for await (const result of paginateQuery(
 	{ client: doc },
 	{
 		TableName: `${SOURCE_ENV}-order-v2`,
-		IndexName: OrderSecondaryIndexNames.Store,
+		IndexName: orderTableKeys.storeIndex.name,
 		KeyConditionExpression: 'storeId = :store AND #ts >= :cutoff',
-		ExpressionAttributeNames: { '#ts': 'timestamp' },
+		ExpressionAttributeNames: { '#ts': orderTableKeys.storeIndex.sortKey },
 		ExpressionAttributeValues: { ':store': MAIN_STORE_ID, ':cutoff': cutoff.getTime() }
 	}
 )) {

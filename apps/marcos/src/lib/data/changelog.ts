@@ -217,5 +217,13 @@ export const Changelogs: Changelog[] = [
 			},
 			{ text: 'Optimizaciones internas', type: ChangelogItemType.TECHNICAL }
 		]
+	},
+	{
+		version: 20270107,
+		title: 'Enero 2027',
+		items: [
+			{ text: 'Actualización del sistema', type: ChangelogItemType.TECHNICAL },
+			{ text: 'Optimizaciones internas', type: ChangelogItemType.TECHNICAL }
+		]
 	}
 ];

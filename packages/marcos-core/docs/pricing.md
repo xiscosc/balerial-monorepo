@@ -365,7 +365,7 @@ used for these branches.
 ## 9. Persistence of prices — `ListPricingRepositoryDynamoDb`
 
 `ListPrice` ⇄ `ListPriceDto` (`{ uuid, id, type, formula, price, areas, … }`).
-The table has a **GSI by `type`** (`ListPricingSecondaryIndexNames.Type`):
+The Toolbox repository uses the `type` index on `(type, id)`.
 
 - `getByTypeAndId(type, id)` → the catalog entry for a part.
 - `getByInternalId(uuid)` → by primary key (the UUID).

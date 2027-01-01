@@ -1,7 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
 
 import { InvalidDataError } from '../error/invalid-data.error';
-import { CustomerRepositoryDynamoDb } from '../repository/dynamodb/customer.repository.dynamodb';
+import { InvalidKeyError } from '../error/invalid-key.error';
+import { CustomerRepositoryDynamoDb } from '@balerial/marcos-dynamo/customer';
+import { getClientConfiguration } from '../configuration/configuration.util';
 import type { CustomerDto } from '@marcsimolduressonsardina/contracts/dto';
 import { type ICoreConfiguration } from '../configuration/core-configuration.interface';
 import type { Customer } from '@marcsimolduressonsardina/contracts/type';
@@ -16,7 +18,12 @@ export class CustomerService {
 	private repository: CustomerRepositoryDynamoDb;
 
 	constructor(private readonly config: ICoreConfiguration) {
-		this.repository = new CustomerRepositoryDynamoDb(config);
+		this.repository = new CustomerRepositoryDynamoDb(
+			config.customerTable,
+			config.storeId,
+			getClientConfiguration(config),
+			InvalidKeyError
+		);
 	}
 
 	public async getCustomerById(customerId: string): Promise<Customer | null> {
@@ -53,14 +60,6 @@ export class CustomerService {
 			customers: paginatedDtos.elements.map((dto) => CustomerService.fromDto(dto)),
 			nextKey: paginatedDtos.endKey
 		};
-	}
-
-	public async indexCustomers() {
-		const customerDtos = await this.repository.getAllCustomers();
-		const newDtos = customerDtos
-			.map((dto) => CustomerService.fromDto(dto))
-			.map((c) => CustomerService.toDto(c));
-		await this.repository.storeCustomers(newDtos);
 	}
 
 	public async searchCustomers(query: string): Promise<Customer[]> {

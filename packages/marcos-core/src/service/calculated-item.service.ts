@@ -1,5 +1,6 @@
 import { PricingService } from './pricing.service';
-import { CalculatedItemRepositoryDynamoDb } from '../repository/dynamodb/calculated-item.repository.dynamodb';
+import { CalculatedItemRepositoryDynamoDb } from '@balerial/marcos-dynamo/calculated-item';
+import { getClientConfiguration } from '../configuration/configuration.util';
 import type { CalculatedItemDto } from '@marcsimolduressonsardina/contracts/dto';
 import {
 	type CalculatedItem,
@@ -18,7 +19,10 @@ export class CalculatedItemService {
 	private pricingProvider: PricingService;
 
 	constructor(config: ICoreConfiguration, pricingService: PricingService) {
-		this.calculatedItemRepository = new CalculatedItemRepositoryDynamoDb(config);
+		this.calculatedItemRepository = new CalculatedItemRepositoryDynamoDb(
+			config.calculatedItemTable,
+			getClientConfiguration(config)
+		);
 		this.pricingProvider = pricingService;
 	}
 
