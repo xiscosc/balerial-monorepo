@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { IconSize } from '@/components/generic/icon/icon.enum';
-	import Spinner from '@/components/generic/icon/Spinner.svelte';
+	import Icon from '@/components/generic/icon/Icon.svelte';
+	import { IconSize, IconType } from '@/components/generic/icon/icon.enum';
 </script>
 
 <div class="py-6">
 	<div class="flex w-full flex-col items-center justify-center gap-2">
-		<Spinner size={IconSize.XXXL} />
+		<div class="animate-spin">
+			<Icon size={IconSize.XXXL} type={IconType.LOADING_BALL} />
+		</div>
 		<span class="text-md text-gray-600">Aplicando cambios...</span>
 	</div>
 </div>
